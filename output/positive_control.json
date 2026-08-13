@@ -1,0 +1,106 @@
+{
+  "d_model": 64,
+  "design": "independent per-position argmax provably emits a non-candidate",
+  "gate_pass": true,
+  "h1_chimeras_in_ambiguous": 2,
+  "h1_chimeras_in_deterministic": 0,
+  "h2_chimeras_in_ambiguous": 0,
+  "n_ambiguous": 2,
+  "n_deterministic": 2,
+  "pos_dim": 8,
+  "results": [
+    {
+      "H1_independent": {
+        "emits": "cat",
+        "final_nats": 0.0,
+        "verdict": "exact"
+      },
+      "H2_autoregressive": {
+        "emits": "cat",
+        "final_nats": 0.0,
+        "verdict": "exact"
+      },
+      "candidates": {
+        "cat": 1.0
+      },
+      "context": "deterministic",
+      "entropy_nats": -0.0
+    },
+    {
+      "H1_independent": {
+        "emits": "cat",
+        "final_nats": 0.3877,
+        "verdict": "exact"
+      },
+      "H2_autoregressive": {
+        "emits": "cat",
+        "final_nats": 0.1333,
+        "verdict": "exact"
+      },
+      "candidates": {
+        "cat": 0.95,
+        "dog": 0.05
+      },
+      "context": "near_certain",
+      "entropy_nats": 0.1985
+    },
+    {
+      "H1_independent": {
+        "emits": "cat",
+        "final_nats": 1.4932,
+        "verdict": "exact"
+      },
+      "H2_autoregressive": {
+        "emits": "cat",
+        "final_nats": 0.8317,
+        "verdict": "exact"
+      },
+      "candidates": {
+        "cat": 0.7,
+        "cog": 0.1,
+        "dot": 0.2
+      },
+      "context": "mild",
+      "entropy_nats": 0.8018
+    },
+    {
+      "H1_independent": {
+        "emits": "cot",
+        "final_nats": 1.875,
+        "verdict": "chimera"
+      },
+      "H2_autoregressive": {
+        "emits": "cat",
+        "final_nats": 1.0733,
+        "verdict": "exact"
+      },
+      "candidates": {
+        "cat": 0.4,
+        "cog": 0.25,
+        "dot": 0.35
+      },
+      "context": "ambiguous",
+      "entropy_nats": 1.0805
+    },
+    {
+      "H1_independent": {
+        "emits": "cot",
+        "final_nats": 1.9157,
+        "verdict": "chimera"
+      },
+      "H2_autoregressive": {
+        "emits": "cat",
+        "final_nats": 1.0997,
+        "verdict": "exact"
+      },
+      "candidates": {
+        "cat": 0.34,
+        "cog": 0.33,
+        "dot": 0.33
+      },
+      "context": "balanced",
+      "entropy_nats": 1.0985
+    }
+  ],
+  "word_len": 3
+}

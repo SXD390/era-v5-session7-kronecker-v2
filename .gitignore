@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+# Regenerable / bulky. Artifacts are also retained in S3 (Glacier IR).
+output/gpu/
+output/ckpt/
+*.pt

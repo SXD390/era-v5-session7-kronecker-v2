@@ -1,0 +1,203 @@
+"""Invariants. Each one is a way a result could look right and be wrong.
+
+Run: .venv/bin/python -m pytest tests/ -q
+"""
+import math
+import os
+import sys
+
+import pytest
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "src"))
+
+from kron import spec
+from kron.codec import decode_codec, kronecker_codec
+from kron.embedding import build_byte_tables, collision_report, token_strings
+from kron.heads import (ARByteHead, ByteGridHead, byte_targets, head_param_count,
+                        scored_positions)
+
+
+@pytest.fixture(scope="module")
+def tables():
+    return build_byte_tables(spec.TOKENIZER, spec.LOCAL_MODEL.vocab_size,
+                             pos_dim=spec.POS_DIM)
+
+
+# ------------------------------------------------------------------ codec
+def test_c0_byte_recovery_is_exact(tables):
+    """The premise of the whole assignment: the codec is already invertible."""
+    bb, lb, _ = tables
+    for i in range(0, 32768, 8192):
+        b, l = bb[i:i + 8192], lb[i:i + 8192]
+        gb, gl = decode_codec(kronecker_codec(b, l, pos_dim=spec.POS_DIM),
+                              pos_dim=spec.POS_DIM)
+        pos = torch.arange(spec.POS_DIM).unsqueeze(0)
+        real = pos < l.long().unsqueeze(1)
+        assert torch.equal(gl, l.long())
+        assert bool(((gb.long() == b.long()) | ~real).all())
+
+
+def test_znorm_cannot_reorder_a_column():
+    """Decoding by argmax is only valid because z-normalisation is a strictly increasing
+    affine map. If that ever stopped being true, decode would silently start lying."""
+    b = torch.randint(0, 256, (64, spec.POS_DIM), dtype=torch.uint8)
+    l = torch.randint(1, spec.POS_DIM + 1, (64,), dtype=torch.int16)
+    raw = kronecker_codec(b, l, z_normalize=False, pos_dim=spec.POS_DIM)
+    zed = kronecker_codec(b, l, z_normalize=True, pos_dim=spec.POS_DIM)
+    g_raw = raw.view(64, 256, spec.POS_DIM).argmax(dim=1)
+    g_zed = zed.view(64, 256, spec.POS_DIM).argmax(dim=1)
+    assert torch.equal(g_raw, g_zed)
+
+
+def test_codec_has_no_trainable_parameters(tables):
+    from kron.embedding import KroneckerEmbedding
+    bb, lb, _ = tables
+    e = KroneckerEmbedding(spec.LOCAL_MODEL.vocab_size, 256, bb, lb)
+    names = {n for n, _ in e.named_parameters()}
+    assert names == {"projection.weight"}, names
+
+
+def test_collisions_are_asserted_not_assumed(tables):
+    """A tokenizer retrain would move this silently. Pin it."""
+    r = collision_report(*tables)
+    assert r["vocab_size"] == 32768
+    assert r["n_tokens_colliding"] == 43
+    assert r["degenerate_share_bp"] == 8140
+    assert r["n_truncated"] == 42
+
+
+def test_special_token_codes_are_unique(tables):
+    """EOT and PAD must not share a code with any real token.
+
+    A byte-level BPE alphabet has a fallback token for every byte value, including 0x00 --
+    so encoding EOT as a single null collides with that fallback and the model cannot
+    distinguish end-of-document from a null byte. This asserts the property against the
+    real vocabulary instead of trusting the reasoning.
+    """
+    bb, lb, _ = tables
+    keys = {}
+    for tid in range(bb.shape[0]):
+        L = int(lb[tid])
+        keys.setdefault((bytes(bb[tid, :L].tolist()), L), []).append(tid)
+    for special in (0, 1):
+        L = int(lb[special])
+        group = keys[(bytes(bb[special, :L].tolist()), L)]
+        assert group == [special], f"special {special} collides with {group}"
+
+
+# ------------------------------------------------------------------ heads
+def test_scored_positions_includes_exactly_one_stop():
+    """p(token) needs the stop symbol or it is not normalised over variable-length
+    strings; it must not include the slots after the stop or bits/byte becomes a
+    function of pos_dim rather than of the data."""
+    L = torch.tensor([0, 1, 5, spec.POS_DIM - 1, spec.POS_DIM])
+    m = scored_positions(L, spec.POS_DIM, torch.device("cpu"))
+    counts = m.sum(dim=1).tolist()
+    assert counts == [1, 2, 6, spec.POS_DIM, spec.POS_DIM]
+
+
+def test_byte_targets_mark_the_boundary(tables):
+    bb, lb, _ = tables
+    ids = torch.tensor([[100, 200, 300]])
+    t, L = byte_targets(ids, bb, lb)
+    for i in range(3):
+        assert int(t[i, int(L[i]):].min()) == spec.NONE_CLASS if int(L[i]) < spec.POS_DIM else True
+
+
+def test_l0_of_a_byte_head_is_uniform_over_scored_slots():
+    """A fresh head must sit at E[#scored]*ln(257). Anywhere else and it is broken in a
+    way that still trains to a plausible number."""
+    torch.manual_seed(0)
+    d, N = 128, 512
+    head = ByteGridHead(d, pos_dim=spec.POS_DIM)
+    for m in head.modules():
+        if isinstance(m, torch.nn.Linear):
+            torch.nn.init.zeros_(m.weight)
+    h = torch.randn(N, d)
+    L = torch.randint(1, 8, (N,))
+    tb = torch.randint(0, 256, (N, spec.POS_DIM))
+    nats, _ = head.nats(h, None, tb, L)
+    expected = scored_positions(L, spec.POS_DIM, h.device).sum(1).float() \
+        * math.log(spec.BYTE_CLASSES)
+    assert torch.allclose(nats, expected, rtol=1e-4)
+
+
+def test_tied_byte_basis_shares_one_matrix(tables):
+    """The input projection and the byte head are exact transposes. If that ever stops
+    being true the tying is silently a no-op."""
+    from kron.embedding import KroneckerEmbedding
+    bb, lb, _ = tables
+    emb = KroneckerEmbedding(spec.LOCAL_MODEL.vocab_size, 256, bb, lb)
+    head = ByteGridHead(256, tied_projection=emb.projection)
+    assert head.proj.weight is emb.projection.weight
+    assert emb.projection.weight.shape == (256, spec.CHAR_DIM * spec.POS_DIM)
+    # What tying buys is MARGINAL parameters: the shared matrix is already paid for by
+    # the input path, so the head adds only its stop logits. Counting the shared matrix
+    # against the head would hide the entire saving.
+    shared = id(emb.projection.weight)
+    marginal = sum(p.numel() for p in head.parameters() if id(p) != shared)
+    untied = sum(p.numel() for p in ByteGridHead(256).parameters())
+    assert marginal == 256 * spec.POS_DIM
+    assert marginal < untied / 100
+
+
+def test_head_params_are_vocabulary_independent():
+    """C4, the whole point. Only the control scales with V."""
+    for V in (32_768, 131_072, 1_000_000):
+        assert head_param_count("grid", 768, V) == head_param_count("grid", 768, 32_768)
+        assert head_param_count("grid_ar", 768, V) == head_param_count("grid_ar", 768, 32_768)
+    assert head_param_count("vsoftmax", 768, 1_000_000) > \
+        30 * head_param_count("grid", 768, 1_000_000)
+
+
+def test_ar_head_stays_small():
+    """If the 'tiny' decoder grew into a second transformer, deleting the head would be a
+    lie. Pin it against the trunk it hangs off."""
+    n = head_param_count("grid_ar", spec.GPU_MODEL.d_model, 32_768)
+    assert n < 300_000, n
+
+
+def test_ar_decode_is_causal():
+    """Byte p must not see byte p+1. If it could, teacher forcing would leak the answer
+    and every AR result would be meaningless."""
+    torch.manual_seed(0)
+    head = ARByteHead(64, pos_dim=8, d_small=32).eval()
+    h = torch.randn(4, 64)
+    a = torch.randint(0, 256, (4, 8))
+    b = a.clone()
+    b[:, 5:] = (b[:, 5:] + 7) % 256
+    with torch.no_grad():
+        la = head._body(head._shift(a), h)
+        lb = head._body(head._shift(b), h)
+    assert torch.allclose(la[:, :5], lb[:, :5], atol=1e-5)
+    assert not torch.allclose(la[:, 6:], lb[:, 6:], atol=1e-5)
+
+
+# ------------------------------------------------------------------ discipline
+def test_no_float_gates_in_reported_artifacts():
+    """D23. Losses differ in the last bits across CPU/MPS/CUDA, so a float gate fails on
+    the grader's machine for reasons unrelated to correctness. Gates are integers."""
+    import json
+    p = os.path.join(spec.OUTPUT, "preflight.json")
+    if not os.path.exists(p):
+        pytest.skip("run preflight first")
+    r = json.load(open(p))
+    assert isinstance(r["c0a_pass"], bool)
+    assert isinstance(r["c0b_ceiling_bp"], int)
+    for row in r["sweep"]:
+        assert all(isinstance(row[k], int) for k in
+                   ("rate_bp", "degenerate_share_bp", "exact_decoded"))
+
+
+def test_positive_control_gate_passed():
+    """The metric must be shown able to see mode mixing before any result using it counts."""
+    import json
+    p = os.path.join(spec.OUTPUT, "positive_control.json")
+    if not os.path.exists(p):
+        pytest.skip("run positive_control first")
+    r = json.load(open(p))
+    assert r["gate_pass"] is True
+    assert r["h1_chimeras_in_ambiguous"] > r["h2_chimeras_in_ambiguous"]
+    assert r["h1_chimeras_in_deterministic"] == 0

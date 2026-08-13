@@ -1,0 +1,142 @@
+{
+  "note": "gpu_util_pct is a duty cycle -- percent of sample time with at least one kernel resident. It is NOT the fraction of math units in use, and a high value is consistent with low MFU. bandwidth_floor_gbs counts only logits traffic and is a lower bound, not achieved bandwidth.",
+  "peak_bw_gbs": 600.0,
+  "peak_tflops_bf16": 125.0,
+  "rows": [
+    {
+      "arm": "C",
+      "batch": 32,
+      "derived": {
+        "bandwidth_floor_gbs": 79.1,
+        "bandwidth_floor_pct_of_peak": 13.2,
+        "grid_logits_gb": 0.502,
+        "logit_ratio": 3.984,
+        "mfu_pct": 13.24,
+        "n_params": 13705216,
+        "static_state_gb": 0.204,
+        "steps_per_s": 12.28,
+        "tok_s": 201205,
+        "vocab_logits_gb": 2.0
+      },
+      "job": "small_C",
+      "measured": {
+        "gpu_name": "NVIDIA A10G",
+        "gpu_util_pct": 96.0,
+        "mem_total_mb": 23028.0,
+        "mem_used_mb": 4535.0,
+        "power_w": 257.45,
+        "temp_c": 74.0
+      },
+      "scale": "local",
+      "shard": "2"
+    },
+    {
+      "arm": "F",
+      "batch": 32,
+      "derived": {
+        "bandwidth_floor_gbs": 50.1,
+        "bandwidth_floor_pct_of_peak": 8.3,
+        "grid_logits_gb": 0.502,
+        "logit_ratio": 3.984,
+        "mfu_pct": 5.97,
+        "n_params": 9764864,
+        "static_state_gb": 0.146,
+        "steps_per_s": 7.77,
+        "tok_s": 127373,
+        "vocab_logits_gb": 2.0
+      },
+      "job": "small_F",
+      "measured": {
+        "gpu_name": "NVIDIA A10G",
+        "gpu_util_pct": 96.0,
+        "mem_total_mb": 23028.0,
+        "mem_used_mb": 4535.0,
+        "power_w": 257.45,
+        "temp_c": 74.0
+      },
+      "scale": "local",
+      "shard": "2"
+    },
+    {
+      "arm": "A",
+      "batch": 32,
+      "derived": {
+        "bandwidth_floor_gbs": 45.9,
+        "bandwidth_floor_pct_of_peak": 7.6,
+        "grid_logits_gb": 0.502,
+        "logit_ratio": 3.984,
+        "mfu_pct": 11.2,
+        "n_params": 19988480,
+        "static_state_gb": 0.298,
+        "steps_per_s": 7.12,
+        "tok_s": 116721,
+        "vocab_logits_gb": 2.0
+      },
+      "job": "noise_A",
+      "measured": {
+        "gpu_name": "NVIDIA A10G",
+        "gpu_util_pct": 97.0,
+        "mem_total_mb": 23028.0,
+        "mem_used_mb": 8977.0,
+        "power_w": 249.08,
+        "temp_c": 71.0
+      },
+      "scale": "local",
+      "shard": "0"
+    },
+    {
+      "arm": "B",
+      "batch": 32,
+      "derived": {
+        "bandwidth_floor_gbs": 41.1,
+        "bandwidth_floor_pct_of_peak": 6.9,
+        "grid_logits_gb": 0.502,
+        "logit_ratio": 3.984,
+        "mfu_pct": 6.87,
+        "n_params": 13697024,
+        "static_state_gb": 0.204,
+        "steps_per_s": 6.38,
+        "tok_s": 104558,
+        "vocab_logits_gb": 2.0
+      },
+      "job": "small_B",
+      "measured": {
+        "gpu_name": "NVIDIA A10G",
+        "gpu_util_pct": 98.0,
+        "mem_total_mb": 23028.0,
+        "mem_used_mb": 10181.0,
+        "power_w": 255.16,
+        "temp_c": 76.0
+      },
+      "scale": "local",
+      "shard": "1"
+    },
+    {
+      "arm": "D",
+      "batch": 32,
+      "derived": {
+        "bandwidth_floor_gbs": 66.6,
+        "bandwidth_floor_pct_of_peak": 11.1,
+        "grid_logits_gb": 0.502,
+        "logit_ratio": 3.984,
+        "mfu_pct": 6.03,
+        "n_params": 7413760,
+        "static_state_gb": 0.11,
+        "steps_per_s": 10.34,
+        "tok_s": 169330,
+        "vocab_logits_gb": 2.0
+      },
+      "job": "small_D",
+      "measured": {
+        "gpu_name": "NVIDIA A10G",
+        "gpu_util_pct": 96.0,
+        "mem_total_mb": 23028.0,
+        "mem_used_mb": 4569.0,
+        "power_w": 263.37,
+        "temp_c": 64.0
+      },
+      "scale": "local",
+      "shard": "3"
+    }
+  ]
+}
