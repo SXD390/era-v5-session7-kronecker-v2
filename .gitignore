@@ -2,7 +2,8 @@
 __pycache__/
 *.pyc
 # Regenerable / bulky. Artifacts are also retained in S3 (Glacier IR).
-output/gpu/
+output/gpu*/
 output/ckpt/
 *.pt
 data_v2/
+.DS_Store

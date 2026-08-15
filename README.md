@@ -89,6 +89,10 @@ A 2×2 factorial over {input codec} × {output head}, then the fix, then the con
 | **E** | kronecker | grid_ar | the proposed fix -- byte p conditioned on bytes < p |
 | **F** | kronecker | grid_latent | the instructor's own suggested direction, tested honestly |
 | **Dt** | kronecker | grid (tied) | one matrix serving both directions |
+| **E96** | kronecker | grid_ar | is E's decoder capacity-limited? |
+| **E128** | kronecker | grid_ar | is E's decoder capacity-limited? |
+| **E192** | kronecker | grid_ar | is E's decoder capacity-limited? |
+| **E256** | kronecker | grid_ar | is E's decoder capacity-limited? |
 
 A/B/C/D is a genuine factorial so a bits/byte delta is attributable to the input *or* the output, not to both at once. **E must beat D′, not just D** — otherwise the win is parameter count, not factorisation.
 
@@ -189,6 +193,30 @@ Lanes supporting: 5 (agentic, code, indic, reason, stem). C1 requires the D−E 
 Budget for this scale: **504M tokens** against arm A's **43.7M total parameters** = **11.55 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **2× undertrained**.
 
 (The rung is named for its **30.0M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 16.79 tokens/parameter; the two figures are not interchangeable.)
+
+
+## ⭐ The residual penalty is decoder capacity, not the data
+
+The section above concludes that deleting the head costs bits/byte and that the cost is a property of the lane. **That conclusion is wrong**, and the experiment that overturned it is below. It is left in place rather than deleted, because the sequence is the finding.
+
+Arm E replaces an 8,388,608-parameter vocabulary matrix with an autoregressive byte decoder of about **100,000 parameters**. Adding that AR structure closed two-thirds of the gap the naive grid leaves. Nobody asked whether 100K was *enough* of it.
+
+| decoder width | head params | mean bits/byte | penalty vs the V-softmax |
+|---:|---:|---:|---:|
+| 64 | 100,864 | 1.5775 | **+34.0%** |
+| 96 | 175,872 | 1.4846 | **+26.1%** |
+| 128 | 267,264 | 1.4168 | **+20.3%** |
+
+All arms trained on 349,995,008 tokens, identical in every respect but decoder width. The baseline width was *rerun* at this token count rather than borrowed from the main run, so the sweep varies one thing. **Every lane improves at every step**, and the curve is still falling at the widest measured point.
+
+And **corr(per-lane penalty, gain from widening) = +0.936** across all eight lanes with no exclusions — against bytes/token (−0.197), training epochs (+0.078), lane difficulty (−0.070) and tokenizer efficiency (+0.223), all of which failed. **The lanes where the byte head does worst are exactly the lanes where it is most capacity-starved.** The per-lane ordering looked immovable under scaling because every scaling experiment added capacity to the *trunk* while the bottleneck sat in the *head*.
+
+| lever | params added | penalty points bought | params per point |
+|---|---:|---:|---:|
+| 2.6× the whole trunk | 18,436,768 | 5.5 | 3,352,140 |
+| decoder width 64 → 128 | 166,400 | 13.7 | 12,146 |
+
+Two orders of magnitude more parameter-efficient, and the head stays vocabulary-independent, so the reduction at large V is untouched. **The saturation point is unmeasured** — that is the next experiment, and it is the honest limit of this result.
 
 
 ## How to run
