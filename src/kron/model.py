@@ -57,7 +57,8 @@ class KronTransformer(nn.Module):
                 tied_projection=self.in_proj if arm.tied else None,
                 hidden=dp_hidden if arm.capacity_matched else None)
         elif k == "grid_ar":
-            self.head = ARByteHead(cfg.d_model, pos_dim=pos_dim, char_dim=char_dim)
+            self.head = ARByteHead(cfg.d_model, pos_dim=pos_dim, char_dim=char_dim,
+                                   d_small=getattr(arm, "head_width", 64))
         elif k == "grid_latent":
             self.head = LatentHead(cfg.d_model, char_dim * pos_dim)
         else:

@@ -72,6 +72,11 @@ class Arm:
     isolates: str
     tied: bool = False
     capacity_matched: bool = False
+    # AR byte-decoder width. E ships at 64, which is ~200K parameters -- 68x smaller than
+    # the vocabulary matrix it replaces. Round 2 showed the AR structure buys 76 of the
+    # 104-point gap D leaves; nobody has asked whether 200K is ENOUGH of it. Sweeping this
+    # is the one lever with a strong prior that has never been tested.
+    head_width: int = 64
 
 
 ARMS = [
@@ -92,6 +97,12 @@ ARMS = [
     Arm("Dt", "D with tied byte basis",       "kronecker", "grid",
         "one matrix serving both directions", tied=True),
 ]
+# Decoder-capacity sweep. Identical to E in every other respect, so the only variable is
+# how much capacity the byte decoder has. Compared against r1_E (width 64) already on disk.
+ARMS += [Arm(f"E{w}", f"E with a {w}-wide AR byte decoder", "kronecker", "grid_ar",
+             "is E's decoder capacity-limited?", head_width=w)
+         for w in (96, 128, 192, 256)]
+
 ARMS_BY_KEY = {a.key: a for a in ARMS}
 
 # Arms that go to the GPU, one per card. Round 2 swaps F for Dt: F (latent/KL) produced

@@ -1,0 +1,20 @@
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+device=cuda  lanes=['web', 'code', 'math', 'stem', 'reason', 'longctx', 'indic', 'agentic']
+collision gate: 43 tokens (13bp), 8140bp degenerate
+  [E128]     0/30792 tok=  0.02M loss=  25.2581 gn=  0.629    23232 tok/s
+  [E128]    50/30792 tok=  0.84M loss=  16.1782 gn=  0.650    84266 tok/s
+  [E128]   100/30792 tok=  1.65M loss=  15.0015 gn=  0.241    86521 tok/s
+  [E128]   150/30792 tok=  2.47M loss=  11.3661 gn=  0.658    87327 tok/s
+  [E128]   200/30792 tok=  3.29M loss=  10.0981 gn=  0.856    87715 tok/s
+  [E128]   250/30792 tok=  4.11M loss=   9.8070 gn=  1.040    87940 tok/s
+  [E128]   300/30792 tok=  4.93M loss=   8.8533 gn=  0.676    88080 tok/s
+  [E128]   350/30792 tok=  5.75M loss=   8.5357 gn=  0.345    88177 tok/s
+  [E128]   400/30792 tok=  6.57M loss=   8.6165 gn=  0.401    88250 tok/s
+  [E128]   450/30792 tok=  7.39M loss=   7.9230 gn=  0.255    88304 tok/s
+  [E128]   500/30792 tok=  8.21M loss=   7.4131 gn=  0.299    88348 tok/s
+  [E128]   550/30792 tok=  9.03M loss=   7.4792 gn=  0.263    88381 tok/s
+  [E128]   600/30792 tok=  9.85M loss=   7.4094 gn=  0.293    88407 tok/s
+  [E128]   650/30792 tok= 10.67M loss=   6.9899 gn=  0.223    88429 tok/s
+  [E128]   700/30792 tok= 11.49M loss=   7.6002 gn=  0.229    88442 tok/s
+  [E128]   750/30792 tok= 12.30M loss=   6.5567 gn=  0.242    88451 tok/s
