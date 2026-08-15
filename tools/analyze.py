@@ -91,6 +91,18 @@ def load(path, tables, dev):
     return m, blob
 
 
+def load_run(name):
+    """A per-arm run record, from output/ or from a collected bundle."""
+    cands = (_RUNMAP or {}).get(name) or (
+        [os.path.join(spec.OUTPUT, name)]
+        if os.path.exists(os.path.join(spec.OUTPUT, name)) else [])
+    if not cands:
+        return None
+    blob = json.load(open(cands[0]))
+    runs = blob["runs"] if isinstance(blob, dict) and "runs" in blob else [blob]
+    return runs[0] if runs else None
+
+
 def spread_pct(values):
     """Session 5's e0_noise method, unchanged: 100*(max-min)/mean over seeds. A sanity
     band, not a confidence interval -- three seeds does not buy one."""
@@ -216,6 +228,62 @@ def main():
                                  if "DEFAULT" in srcs else None),
             per_lane=detail)
 
+    # ---------------------------------------------------------- C5: is removal free?
+    # The headline claim of round 2, and distinct from C1. C1 asks WHY the naive byte
+    # head fails (conditional independence). C5 asks the thing the instructor would have
+    # to believe to delete his output head: does the byte-shaped head COST anything at a
+    # size where the model is actually trained?
+    #
+    # Two conditions per lane, both against arm A's own seed noise band:
+    #   bits/byte  -- E within A's band. The only currency in which a V-softmax and a
+    #                 32x257 grid are comparable at all.
+    #   exact rate -- E's free-running exact-decode rate within A's band. bits/byte is
+    #                 teacher-forced and structurally blind to joint-decode failure
+    #                 (D29), so parity on bpb alone is not parity.
+    c5 = {}
+    for scale, out in scales.items():
+        rec_a, rec_e = load_run(f"{scale}_A.json"), load_run(f"{scale}_E.json")
+        if not (rec_a and rec_e) or not {"A", "E"} <= set(out):
+            continue
+        per_lane, free_lanes = {}, []
+        for lane in sorted(rec_a.get("bpb", {})):
+            band = (bands.get("A", {}).get(lane) or bands.get("E", {}).get(lane))
+            src = "measured" if band is not None and not any(
+                v.get("borrowed") for v in band_src.values()) else (
+                "borrowed" if band is not None else "DEFAULT")
+            a_bpb, e_bpb = rec_a["bpb"].get(lane), rec_e["bpb"].get(lane)
+            if a_bpb is None or e_bpb is None:
+                continue
+            bpb_delta_pct = 100 * (e_bpb - a_bpb) / a_bpb
+            a_ex = out["A"].get(lane, {}).get("all", {}).get("exact_bp")
+            e_ex = out["E"].get(lane, {}).get("all", {}).get("exact_bp")
+            ex_delta_bp = (None if a_ex is None or e_ex is None else a_ex - e_ex)
+            thr = band if band is not None else 5.0
+            bpb_ok = bpb_delta_pct <= thr
+            # exact-rate parity is judged on the same percentage band, applied to A's rate
+            ex_ok = (None if ex_delta_bp is None or not a_ex
+                     else (100 * ex_delta_bp / a_ex) <= thr)
+            ok = (src != "DEFAULT" and bpb_ok and ex_ok is not False)
+            per_lane[lane] = dict(a_bpb=a_bpb, e_bpb=e_bpb,
+                                  bpb_delta_pct=round(bpb_delta_pct, 3),
+                                  a_exact_bp=a_ex, e_exact_bp=e_ex,
+                                  exact_delta_bp=ex_delta_bp,
+                                  band_pct=band, threshold_source=src,
+                                  bpb_within_noise=bool(bpb_ok),
+                                  exact_within_noise=ex_ok, free=bool(ok))
+            if ok:
+                free_lanes.append(lane)
+        n = len(per_lane)
+        srcs = {d["threshold_source"] for d in per_lane.values()}
+        c5[scale] = dict(
+            lanes_free=sorted(free_lanes), n_lanes_free=len(free_lanes), n_lanes=n,
+            # pre-registered: refuted if the gap exceeds noise in >=3 of 8 lanes
+            c5_supported=(n > 0 and (n - len(free_lanes)) < 3 and "DEFAULT" not in srcs),
+            threshold_sources=sorted(srcs),
+            inconclusive_reason=("no noise band; every threshold is a hardcoded default"
+                                 if "DEFAULT" in srcs else None),
+            per_lane=per_lane)
+
     # ---------------------------------------------------------- parameter table (C4)
     from kron.heads import head_param_count
     scale_table = []
@@ -235,7 +303,7 @@ def main():
                                      * spec.BYTES_PER_PARAM_ADAMW / 2**30, 2),
             reduction_x=round((dense_in + dense_out) / (proj + d * spec.POS_DIM), 2)))
 
-    report = dict(noise_bands=bands, diagnostics=diags, c1=verdict,
+    report = dict(noise_bands=bands, diagnostics=diags, c1=verdict, c5=c5,
                   scale_table=scale_table)
     with open(os.path.join(spec.OUTPUT, "analysis.json"), "w") as f:
         json.dump(report, f, indent=2, sort_keys=True)
