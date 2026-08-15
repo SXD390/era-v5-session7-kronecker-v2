@@ -186,3 +186,70 @@ Kannada for the first time (verified by decoding the appended region).
    forward/backward, `L0 == ln(V)`, tok/s within 2× of estimate.
 6. W1 → read the oracle-calibration gate → W2 → W3.
 7. Collect, analyse, regenerate README and webapp from artifacts.
+
+---
+
+# What actually happened
+
+The plan above is the plan. This is the record of where reality diverged from it, written
+during the run rather than reconstructed after.
+
+## The run as launched
+
+| | planned | actual |
+|---|---|---|
+| instance | one 4-GPU box, backoff across regions | **g5.12xlarge spot, us-east-2, $2.872/hr** |
+| acquisition | expected on-demand; round 1 found no 4-GPU spot anywhere | spot was **available again**; eu-west-1 (placement score 1) refused, us-east-2 (score 3) took it first try |
+| tokens/arm | 600M | **504,505,497** — set by the dollar budget at the price paid, not chosen |
+| deadline | 250 min ($15 cap) | extended to **298 min** once the budget rose to $20 and data safety, not cost, became binding |
+| batch | R1 32, R2 16 | **32 at both rungs** — a second difference between rungs was a design error, caught before R2 started |
+
+## Corrections to numbers this plan states
+
+**tokens/parameter has two denominators and this plan used the wrong one for comparison.**
+Round 1's README quotes the ratio against arm A's *total* parameters. The rungs are *named*
+for their trunk. Both are legitimate; they are not interchangeable, and the plan compared
+trunk-based figures against round 1's total-based 0.33.
+
+| | tokens | arm A total | tok/param (comparable) | tok/param (trunk) |
+|---|---:|---:|---:|---:|
+| round 1 small | 40M | 20.0M | 2.00 | 3.45 |
+| round 1 large | 45M | 135.3M | **0.33** | 0.41 |
+| R1 | 504.5M | 20.0M | **25.2** | 43.5 |
+| R2 | 504.5M | 43.7M | **11.5** | 16.8 |
+
+So R2 is **35× better fed** than the run that was inconclusive, not the 51× first claimed,
+and it sits *below* Chinchilla's ~20 rather than near it.
+
+**Two lanes repeat, and the ledger originally could not see it.** The gate computed demand
+from Session 5's corpus shares while `train_kron` draws a flat 1/8 per lane. Under the
+mixture actually used, `math` reads **2.056 epochs** and `agentic` **1.932**; the other six
+sit at 0.11–0.46. Both are now *declared* exceptions with written reasons — no Session 6
+expansion exists for either lane — and an undeclared repeat fails the gate. The ledger
+imports `FLAT` from the trainer rather than restating it, so the two cannot diverge again.
+
+**MFU in round 1's README is quoted against a precision the runs do not use.** There is no
+`autocast` in `train_kron` and PyTorch leaves `matmul.allow_tf32` off, so training is plain
+fp32 — peak 31.5 TFLOP/s, not bf16's 125. Round 1's "6.0–13.2% MFU" is **23.7–52.5%**
+against the precision it ran in. The device is compute-bound at about half saturation, not
+starved on kernel size: every trunk GEMM produces 256–32,768 output tiles against 80 SMs and
+every arithmetic intensity clears the fp32 machine balance of 52 FLOP/byte.
+
+## Operational incidents
+
+**Duplicate arms launched on a paid box.** `pgrep -f` with a pattern beginning `--` needs a
+`--` separator or it parses the pattern as an option, finds nothing, and answers "not
+running". The idempotency check therefore passed and `--stage r2` started second copies of
+two arms already training. Caught within two minutes by a process count; duplicates killed.
+
+**The dangerous part was not the duplicates.** Killing `run_protocol`'s children would have
+made it exit, and user-data's next lines are `analyze.py` then `shutdown -h now` — the box
+would have powered off with four arms still training. The user-data parent was killed first;
+its two backgrounded subshells (the 120 s S3 syncer and the spot-reclaim watcher) survive
+reparented to init, and a detached `finisher.sh` replaces the completion logic. It never
+calls `shutdown` itself: one shutdown path is enough, and the systemd timer is the cost cap.
+
+**Idle GPUs were filled with the wrong work first.** Two cards fell idle at the r1 barrier.
+Filling them with the two *short* r2 arms gains nothing — makespan is set by the longest
+job, so the long arms must go first. Starting `r2_E` and `r2_A` early moved the finish from
+20:09 to 19:57. The arms are independent models; nothing required `r2_E` to wait for `r1_E`.
