@@ -148,52 +148,47 @@ Three seeds per arm, `spread_pct = 100·(max−min)/mean` — Session 5's `e0_no
 
 | arm | agentic | code | indic | longctx | math | reason | stem | web |
 |---|---|---|---|---|---|---|---|---|
-| A | 14.38% | 4.04% | 0.34% | 1.50% | 29.36% | 6.92% | 3.84% | 0.82% |
 | D | 9.14% | 5.32% | 2.47% | 1.43% | 10.14% | 2.68% | 4.48% | 1.55% |
 | E | 6.03% | 5.02% | 3.48% | 1.30% | 28.50% | 2.76% | 3.57% | 0.89% |
 
-### C1 at the large scale — NOT SUPPORTED
-
-Lanes supporting: 0 (none). C1 requires the D−E chimera gap to exceed noise in the ambiguous band, **not** exceed it in the confident band, and replicate in ≥2 lanes.
-
-| lane | ambiguous gap | confident gap | threshold | supports |
-|---|---:|---:|---:|:--:|
-| agentic | 1178bp | 2119bp | 603bp | no |
-| code | 2197bp | 980bp | 502bp | no |
-| indic | 3390bp | 710bp | 348bp | no |
-| longctx | 4851bp | 3039bp | 130bp | no |
-| math | 2393bp | 1019bp | 2850bp | no |
-| reason | 4885bp | 2652bp | 276bp | no |
-| stem | 4448bp | 934bp | 357bp | no |
-| web | 5103bp | 4084bp | 89bp | no |
-
-Budget for this scale: **45M tokens** against arm A's **135.3M total parameters** = **0.33 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **60× undertrained**.
-
-(The rung is named for its **110.1M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 0.41 tokens/parameter; the two figures are not interchangeable.)
-
-> **This scale does not support C1, and it is excluded from the conclusion rather than argued around.** The gap is present but *uniform* across confidence bands, which is precisely the pre-registered refutation: a uniform gain means the autoregressive head is a better local byte model, not a disambiguator.
->
-> **Diagnosed cause, stated as a limitation not an excuse.** The ambiguity axis is defined by the control arm's own top-1 probability, so the test is only as sharp as that oracle's calibration. At this budget the control gets just **23.6%** of its *confident*-band tokens exactly right, so its 'confident' decile is not confident and the two bands stop being distinguishable. That is risk #3 from the protocol (oracle contamination) arriving in practice. The honest reading is **not** that C1 fails at scale — it is that this run could not test it. A clean test needs a control trained to a budget where its confident band means something.
-
-
-### C1 at the small scale — SUPPORTED
+### C1 at the r1 scale — SUPPORTED
 
 Lanes supporting: 5 (agentic, code, indic, reason, stem). C1 requires the D−E chimera gap to exceed noise in the ambiguous band, **not** exceed it in the confident band, and replicate in ≥2 lanes.
 
 | lane | ambiguous gap | confident gap | threshold | supports |
 |---|---:|---:|---:|:--:|
-| agentic | 1241bp | 22bp | 603bp | yes |
-| code | 1219bp | 189bp | 502bp | yes |
-| indic | 3268bp | 35bp | 348bp | yes |
-| longctx | 2747bp | 2108bp | 130bp | no |
-| math | 1019bp | 133bp | 2850bp | no |
-| reason | 3144bp | 175bp | 276bp | yes |
-| stem | 1701bp | -6bp | 357bp | yes |
-| web | 2478bp | 2305bp | 89bp | no |
+| agentic | 1402bp | 55bp | 603bp | yes |
+| code | 1736bp | 126bp | 502bp | yes |
+| indic | 2995bp | 26bp | 348bp | yes |
+| longctx | 3536bp | 988bp | 130bp | no |
+| math | 1010bp | 47bp | 2850bp | no |
+| reason | 4059bp | 86bp | 276bp | yes |
+| stem | 2459bp | 63bp | 357bp | yes |
+| web | 3272bp | 1373bp | 89bp | no |
 
-Budget for this scale: **40M tokens** against arm A's **20.0M total parameters** = **2.00 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **10× undertrained**.
+Budget for this scale: **504M tokens** against arm A's **20.0M total parameters** = **25.24 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **at or above** the compute-optimal budget.
 
-(The rung is named for its **11.6M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 3.45 tokens/parameter; the two figures are not interchangeable.)
+(The rung is named for its **11.6M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 43.48 tokens/parameter; the two figures are not interchangeable.)
+
+
+### C1 at the r2 scale — SUPPORTED
+
+Lanes supporting: 5 (agentic, code, indic, reason, stem). C1 requires the D−E chimera gap to exceed noise in the ambiguous band, **not** exceed it in the confident band, and replicate in ≥2 lanes.
+
+| lane | ambiguous gap | confident gap | threshold | supports |
+|---|---:|---:|---:|:--:|
+| agentic | 1498bp | 14bp | 603bp | yes |
+| code | 1868bp | 100bp | 502bp | yes |
+| indic | 2728bp | 10bp | 348bp | yes |
+| longctx | 3418bp | 669bp | 130bp | no |
+| math | 1095bp | 27bp | 2850bp | no |
+| reason | 3719bp | 37bp | 276bp | yes |
+| stem | 2323bp | 16bp | 357bp | yes |
+| web | 3152bp | 865bp | 89bp | no |
+
+Budget for this scale: **504M tokens** against arm A's **43.7M total parameters** = **11.55 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **2× undertrained**.
+
+(The rung is named for its **30.0M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 16.79 tokens/parameter; the two figures are not interchangeable.)
 
 
 ## How to run

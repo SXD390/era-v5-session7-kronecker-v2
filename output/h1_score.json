@@ -26,5 +26,33 @@
     "threshold": 0.6,
     "verdict": "REFUTED",
     "web_highest_two": true
+  },
+  "r2": {
+    "corr_pass": false,
+    "indic_lowest_two": true,
+    "penalties": {
+      "agentic": 72.40608733977571,
+      "code": 19.320790559058462,
+      "indic": 5.370066661771065,
+      "longctx": 34.214558750327804,
+      "math": -28.628153701146406,
+      "reason": 37.697929929787044,
+      "stem": 37.76163241615003,
+      "web": 44.786586366226075
+    },
+    "r": 0.2218,
+    "ranked_by_penalty": [
+      "math",
+      "indic",
+      "code",
+      "longctx",
+      "reason",
+      "stem",
+      "web",
+      "agentic"
+    ],
+    "threshold": 0.6,
+    "verdict": "REFUTED",
+    "web_highest_two": true
   }
 }
