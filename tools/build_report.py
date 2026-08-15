@@ -802,7 +802,234 @@ A("| `packed/` | Session 5's original corpus |")
 A("| `code.tar`, `patch/` | code bundle and mid-run patches |")
 A("\nLocal mirror: `output/gpu_r2/` — 67 files, 2.2 GB.\n")
 
+
+# ────────────────────────────────────────────────────────────── html renderer
+# appended to build_report.py: renders the SAME block list as a styled HTML page,
+# so the markdown and the web version can never disagree about a number.
+import html as _html
+import re as _re
+
+CSS = """
+:root{
+  --paper:#F4F4F1; --surface:#FBFBF9; --ink:#16181A; --muted:#63676B;
+  --rule:#DCDCD6; --accent:#007A6B; --accent-soft:#E2EFEC;
+  --ok:#2E6F3E; --no:#A8402E; --shadow:rgba(20,24,26,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#101315; --surface:#171A1C; --ink:#E8E9E6; --muted:#969B9C;
+    --rule:#2A2F31; --accent:#3FBFAC; --accent-soft:#12312D;
+    --ok:#6BBF7E; --no:#E0836F; --shadow:rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101315; --surface:#171A1C; --ink:#E8E9E6; --muted:#969B9C;
+  --rule:#2A2F31; --accent:#3FBFAC; --accent-soft:#12312D;
+  --ok:#6BBF7E; --no:#E0836F; --shadow:rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:Charter,"Bitstream Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:17px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px 120px}
+.measure{max-width:66ch}
+header.masthead{border-bottom:1px solid var(--rule);margin-bottom:52px;padding:56px 0 34px}
+.eyebrow{
+  font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  font-weight:600;margin:0 0 18px
+}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.12;margin:0 0 12px;font-weight:600;
+   letter-spacing:-.015em;text-wrap:balance;max-width:20ch}
+.deck{font-size:20px;color:var(--muted);margin:0 0 26px;max-width:52ch;line-height:1.45}
+#grid{display:block;width:100%;max-width:520px;height:76px;margin:26px 0 6px}
+.gridcap{font-family:ui-sans-serif,system-ui,sans-serif;font-size:11.5px;color:var(--muted);
+  letter-spacing:.04em;margin:0}
+h2{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:64px 0 6px;
+   padding-top:26px;border-top:1px solid var(--rule);text-wrap:balance;scroll-margin-top:20px}
+h3{font-size:18.5px;font-weight:600;margin:38px 0 4px;text-wrap:balance}
+h2 .num,h3 .num{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.62em;
+  color:var(--accent);font-weight:500;margin-right:.7em;font-variant-numeric:tabular-nums
+}
+p{margin:14px 0;max-width:66ch}
+strong{font-weight:600}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.12em .38em;border-radius:3px}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;
+  padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:22px 0;padding:14px 20px;border-left:2.5px solid var(--accent);
+  background:var(--surface);max-width:66ch}
+blockquote p{margin:0}
+blockquote p+p{margin-top:10px}
+ol,ul{max-width:66ch;padding-left:1.3em}
+li{margin:7px 0}
+.tablewrap{overflow-x:auto;margin:22px 0;border:1px solid var(--rule);border-radius:6px;
+  background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;
+  font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif}
+th{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  font-weight:650;text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule);
+  white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--rule);
+  font-variant-numeric:tabular-nums;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th[align="right"],td[align="right"]{text-align:right}
+td code{font-size:.9em}
+.toc{border:1px solid var(--rule);border-radius:6px;background:var(--surface);
+  padding:22px 26px;margin:0 0 56px}
+.toc ol{list-style:none;padding:0;margin:0;max-width:none;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 26px}
+.toc li{margin:0}
+.toc a{display:block;padding:5px 0;text-decoration:none;color:var(--ink);font-size:14.5px}
+.toc a:hover{color:var(--accent)}
+.toc .n{font-family:ui-monospace,Menlo,monospace;color:var(--accent);
+  font-size:12px;margin-right:9px;font-variant-numeric:tabular-nums}
+hr{border:none;border-top:1px solid var(--rule);margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){body{font-size:16px}.wrap{padding:0 18px 80px}
+  .toc ol{grid-template-columns:1fr}}
+"""
+
+def _inline(t):
+    t = _html.escape(t, quote=False)
+    t = _re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+    t = _re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', t)
+    t = _re.sub(r'(?<!\*)\*([^*]+)\*(?!\*)', r'<em>\1</em>', t)
+    return t
+
+def to_html(blocks, title, deck):
+    body, toc = [], []
+    i = 0
+    flat = []
+    for b in blocks:
+        flat.extend(b.split("\n"))
+    while i < len(flat):
+        ln = flat[i]
+        s = ln.strip()
+        if not s or s == "---":
+            i += 1; continue
+        if s.startswith("```"):
+            buf = []; i += 1
+            while i < len(flat) and not flat[i].strip().startswith("```"):
+                buf.append(_html.escape(flat[i])); i += 1
+            i += 1
+            body.append("<pre><code>" + "\n".join(buf) + "</code></pre>"); continue
+        if s.startswith("|"):
+            rows = []
+            while i < len(flat) and flat[i].strip().startswith("|"):
+                rows.append(flat[i].strip()); i += 1
+            cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
+            align = []
+            hdr = cells[0]
+            if len(cells) > 1 and all(set(c) <= set("-: ") and "-" in c for c in cells[1]):
+                align = ["right" if c.strip().endswith(":") and not c.strip().startswith(":")
+                         else "center" if c.strip().startswith(":") and c.strip().endswith(":")
+                         else "left" for c in cells[1]]
+                cells = cells[2:]
+            out = ['<div class="tablewrap"><table><thead><tr>']
+            for k, c in enumerate(hdr):
+                a = f' align="{align[k]}"' if k < len(align) and align[k] != "left" else ""
+                out.append(f"<th{a}>{_inline(c)}</th>")
+            out.append("</tr></thead><tbody>")
+            for r in cells:
+                out.append("<tr>")
+                for k, c in enumerate(r):
+                    a = f' align="{align[k]}"' if k < len(align) and align[k] != "left" else ""
+                    out.append(f"<td{a}>{_inline(c)}</td>")
+                out.append("</tr>")
+            out.append("</tbody></table></div>")
+            body.append("".join(out)); continue
+        m = _re.match(r'^(#{2,3})\s+(.*)$', s)
+        if m:
+            lvl, txt = len(m.group(1)), m.group(2)
+            nm = _re.match(r'^(\d+(?:\.\d+)?)\.?\s+(.*)$', txt)
+            num, rest = (nm.group(1), nm.group(2)) if nm else ("", txt)
+            slug = "s" + (num.replace(".", "-") if num else str(len(body)))
+            tag = "h2" if lvl == 2 else "h3"
+            numhtml = f'<span class="num">{num}</span>' if num else ""
+            body.append(f'<{tag} id="{slug}">{numhtml}{_inline(rest)}</{tag}>')
+            if lvl == 2 and num:
+                toc.append((num, rest, slug))
+            i += 1; continue
+        if s.startswith(">"):
+            buf = []
+            while i < len(flat) and flat[i].strip().startswith(">"):
+                buf.append(flat[i].strip().lstrip(">").strip()); i += 1
+            body.append("<blockquote>" +
+                        "".join(f"<p>{_inline(x)}</p>" for x in buf if x) + "</blockquote>")
+            continue
+        if _re.match(r'^(\d+\.|-)\s', s):
+            tag = "ol" if s[0].isdigit() else "ul"
+            buf = []
+            while i < len(flat) and _re.match(r'^(\d+\.|-)\s', flat[i].strip()):
+                buf.append(_re.sub(r'^(\d+\.|-)\s+', '', flat[i].strip())); i += 1
+            body.append(f"<{tag}>" + "".join(f"<li>{_inline(x)}</li>" for x in buf) + f"</{tag}>")
+            continue
+        body.append(f"<p>{_inline(s)}</p>"); i += 1
+
+    tochtml = "".join(
+        f'<li><a href="#{sl}"><span class="n">{nu}</span>{_html.escape(tx)}</a></li>'
+        for nu, tx, sl in toc)
+    return f"""<title>{_html.escape(title)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>{CSS}</style>
+<div class="wrap">
+<header class="masthead">
+  <p class="eyebrow">ERA V5 · Session 7 · Experimental record</p>
+  <h1>{_html.escape(title)}</h1>
+  <p class="deck">{_html.escape(deck)}</p>
+  <canvas id="grid" width="1040" height="152" aria-hidden="true"></canvas>
+  <p class="gridcap">The codec: 32 byte positions, one lit cell per column out of 256.
+  Argmax down each column reads the bytes straight back.</p>
+</header>
+<nav class="toc" aria-label="Contents"><ol>{tochtml}</ol></nav>
+<main>{''.join(body)}</main>
+</div>
+<script>
+(function(){{
+  var c=document.getElementById('grid'); if(!c) return;
+  var x=c.getContext('2d'), W=c.width, H=c.height, COLS=32, cw=W/COLS;
+  function paint(){{
+    var cs=getComputedStyle(document.documentElement);
+    var acc=cs.getPropertyValue('--accent').trim(), rule=cs.getPropertyValue('--rule').trim();
+    x.clearRect(0,0,W,H);
+    var rows=8, rh=H/rows;
+    x.strokeStyle=rule; x.lineWidth=1;
+    for(var i=0;i<=COLS;i++){{x.beginPath();x.moveTo(i*cw,0);x.lineTo(i*cw,H);x.stroke();}}
+    for(var j=0;j<=rows;j++){{x.beginPath();x.moveTo(0,j*rh);x.lineTo(W,j*rh);x.stroke();}}
+    x.fillStyle=acc;
+    var seed=7;
+    for(var i2=0;i2<COLS;i2++){{
+      seed=(seed*1103515245+12345)&0x7fffffff;
+      var r=seed%rows;
+      x.fillRect(i2*cw+2.5,r*rh+2.5,cw-5,rh-5);
+    }}
+  }}
+  paint();
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+}})();
+</script>"""
+
 out = os.path.join(ROOT, "EXPERIMENT_REPORT.md")
 with open(out, "w") as f:
     f.write("\n".join(L) + "\n")
 print(f"wrote {out} ({len(' '.join(L).split()):,} words, {len(L)} blocks)")
+
+# Same block list, rendered as a styled page. Generating both from one source is what
+# stops the shareable version and the repo version disagreeing about a number.
+_html_out = os.path.join(ROOT, "site", "report.html")
+os.makedirs(os.path.dirname(_html_out), exist_ok=True)
+with open(_html_out, "w") as f:
+    f.write(to_html(
+        L,
+        "Deleting the Vocabulary Head",
+        "Session 7, Problem 5: the Kronecker codec was always invertible. "
+        "What it costs to act on that, measured across two model scales and "
+        "a decoder-capacity sweep."))
+print(f"wrote {_html_out} ({os.path.getsize(_html_out)/1024:.0f} KB)")
