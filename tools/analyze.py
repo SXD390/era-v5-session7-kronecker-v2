@@ -120,7 +120,14 @@ def main():
 
     # ---------------------------------------------------------- diagnostics
     diags, scales = {}, {}
-    for scale in ("small", "large"):
+    # Round 1 named its stages small/large; round 2 names them r1/r2. Discover which are
+    # actually present rather than hardcoding, so one analyzer serves both and a renamed
+    # stage cannot silently produce an analysis with no verdict in it.
+    present = sorted({os.path.basename(k).split("_")[0]
+                      for k in ((_CKMAP or {}) if _CKMAP else
+                                {os.path.basename(p): p
+                                 for p in glob.glob(os.path.join(CK, "*.pt"))})})
+    for scale in [s for s in ("small", "large", "r1", "r2") if s in present]:
         # Checkpoints are named {job}_{arm}_{seed}.pt and the job for arm A at a given
         # scale is itself "{scale}_A" -- so the oracle file is small_A_A_1234.pt, with A
         # appearing twice. Getting this wrong finds no oracle, skips every diagnostic and

@@ -94,8 +94,12 @@ ARMS = [
 ]
 ARMS_BY_KEY = {a.key: a for a in ARMS}
 
-# Arms that go to the GPU. B/C/Dp/Dt answer confound questions already settled locally.
-GPU_ARMS = ["A", "D", "E", "F"]
+# Arms that go to the GPU, one per card. Round 2 swaps F for Dt: F (latent/KL) produced
+# 100% hallucination at both round-1 scales and is confounded with undertraining, so it
+# cannot be resolved by a cheaper run; Dt is the minimum-parameter configuration and C4's
+# 243x has only ever been computed, never trained. Dp is dropped because at d_model=416
+# E's head is 17x SMALLER than D's, so "E won on parameters" is not a live confound.
+GPU_ARMS = ["A", "D", "E", "Dt"]
 
 # ---------------------------------------------------------------- training
 @dataclass(frozen=True)
@@ -142,13 +146,21 @@ class ModelSpec:
     d_model: int
     seq_len: int
     vocab_size: int = 32_768
+    # Non-vocabulary parameters: the only tensor budget identical across arms, and the
+    # denominator every tokens/param figure in this session is quoted against. Declared
+    # here and asserted against a built model in tests -- a silent drift would make the
+    # plan's and the README's headline ratio wrong with nothing failing.
+    trunk_params: int = 0
 
-LOCAL_MODEL = ModelSpec(n_layer=4, n_head=4, d_model=256, seq_len=512)
+LOCAL_MODEL = ModelSpec(n_layer=4, n_head=4, d_model=256, seq_len=512,
+                        trunk_params=11_602_176)
 # Round 2's second rung. seq_len stays 512 so the ONLY difference from LOCAL_MODEL is
 # parameter count -- round 1 moved scale and token budget together and could attribute
 # its result to neither. Trunk (non-vocabulary) parameters: 11.6M -> 30.0M.
-R2_MODEL = ModelSpec(n_layer=8, n_head=8, d_model=416, seq_len=512)
+R2_MODEL = ModelSpec(n_layer=8, n_head=8, d_model=416, seq_len=512,
+                     trunk_params=30_038_944)
 # Deliberately matched to the ~121M scale at which the instructor reports being stuck.
-GPU_MODEL = ModelSpec(n_layer=12, n_head=12, d_model=768, seq_len=1024)
+GPU_MODEL = ModelSpec(n_layer=12, n_head=12, d_model=768, seq_len=1024,
+                      trunk_params=110_119_680)
 
 SCALES = {"local": LOCAL_MODEL, "mid": R2_MODEL, "gpu": GPU_MODEL}

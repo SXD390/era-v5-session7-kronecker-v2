@@ -220,6 +220,82 @@ shutdown -h now
 """
 
 
+def user_data_round2(bucket, tokens, deadline_min, region=None):
+    """Round 2: one box, four GPUs, two rungs at an identical token count.
+
+    Differences from round 1 that matter:
+      - the corpus is data_v2 (600M tokens), synced to where spec.CORPUS resolves;
+      - `shutdown -h +N` is derived from the DOLLAR BUDGET at the price actually paid,
+        not from a fixed constant, so the cap is enforced by the machine;
+      - a spot-interruption watcher force-syncs on the two-minute warning, because this
+        run is cheap enough to want spot and spot can be reclaimed mid-arm;
+      - no sharding: arm A is trained once and the other three read it off local disk,
+        which is the half of D32 that four separate boxes could not fix.
+    """
+    r = region or spec.AWS_REGION
+    return f"""#!/bin/bash
+set -x
+shutdown -h +{deadline_min}          # HARD COST CAP: budget / $-per-hour, set at launch
+exec > /var/log/era-v5-s7.log 2>&1
+mkdir -p /work && cd /work
+export ERA_V5_ROOT=/work
+aws s3 cp s3://{bucket}/code.tar . --region {r}
+tar xf code.tar
+mkdir -p Session_7/assignment/data_v2/packed
+aws s3 sync s3://{bucket}/packed_v2 Session_7/assignment/data_v2/packed --region {r}
+
+PY=""
+for c in /opt/pytorch/bin/python /usr/bin/python3 python3 \
+         /opt/conda/envs/pytorch/bin/python /opt/conda/bin/python; do
+  if $c -c "import torch; assert torch.cuda.is_available()" 2>/dev/null; then PY=$c; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "NO PYTHON WITH CUDA TORCH FOUND" | tee /work/bootstrap_FAILED.txt
+  aws s3 cp /work/bootstrap_FAILED.txt s3://{bucket}/artifacts/ --region {r}
+  aws s3 cp /var/log/era-v5-s7.log s3://{bucket}/artifacts/ --region {r}
+  shutdown -h now
+fi
+echo "using $PY"
+$PY -m pip install -q tokenizers 2>&1 | tail -2
+nvidia-smi --query-gpu=name,memory.total --format=csv
+
+sync_out () {{
+  aws s3 sync Session_7/assignment/output s3://{bucket}/artifacts/r2/output --region {r}
+  aws s3 cp /var/log/era-v5-s7.log s3://{bucket}/artifacts/log_r2.txt --region {r}
+}}
+
+# Spot reclaim gives two minutes' notice. Without a watcher the box vanishes with
+# whatever the 120s syncer had not yet pushed; with it, the notice triggers a sync.
+( TOK=$(curl -sX PUT "http://169.254.169.254/latest/api/token" \
+        -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+  while true; do
+    if curl -s -H "X-aws-ec2-metadata-token: $TOK" \
+       http://169.254.169.254/latest/meta-data/spot/instance-action | grep -q action; then
+      echo "SPOT INTERRUPTION NOTICE" >> /work/spot_notice.txt; cd /work && sync_out; break
+    fi
+    sleep 5
+  done ) &
+( while true; do sleep 120; cd /work && sync_out; done ) &
+
+$PY Session_7/assignment/tools/gpu_gates.py --device cuda 2>&1 | tee /work/gates.txt
+aws s3 cp /work/gates.txt s3://{bucket}/artifacts/gates_r2.txt --region {r}
+if ! grep -q "ALL GATES PASS" /work/gates.txt; then
+  aws s3 cp /var/log/era-v5-s7.log s3://{bucket}/artifacts/log_GATES_FAILED.txt --region {r}
+  shutdown -h now
+fi
+
+# R1 first: it is the cheap rung AND the oracle-calibration gate. If arm A's confident
+# decile is still not confident here, R2 cannot be read either and the run says so.
+$PY Session_7/assignment/tools/run_protocol.py --stage r1 --rung-tokens {tokens}
+sync_out
+$PY Session_7/assignment/tools/run_protocol.py --stage r2 --rung-tokens {tokens}
+sync_out
+$PY Session_7/assignment/tools/analyze.py || true
+sync_out
+shutdown -h now
+"""
+
+
 # ------------------------------------------------------------------ prepare
 def cmd_prepare(args):
     b = bucket_name()
@@ -257,8 +333,12 @@ def cmd_prepare(args):
     subprocess.run(["aws", "s3", "cp", BUNDLE, f"s3://{b}/code.tar",
                     "--profile", spec.AWS_PROFILE, "--region", spec.AWS_REGION],
                    check=True)
-    print(f"syncing packed lanes -> s3://{b}/packed  (728MB, no compression)")
-    subprocess.run(["aws", "s3", "sync", spec.PACKED, f"s3://{b}/packed",
+    key = "packed_v2" if spec.CORPUS == spec.PACKED_V2 else "packed"
+    size = sum(os.path.getsize(os.path.join(spec.CORPUS, f))
+               for f in os.listdir(spec.CORPUS))
+    print(f"syncing corpus {spec.CORPUS} -> s3://{b}/{key}  "
+          f"({_hsize(size)}, no compression)")
+    subprocess.run(["aws", "s3", "sync", spec.CORPUS, f"s3://{b}/{key}",
                     "--exclude", "*", "--include", "*.bin", "--include", "*.mask",
                     "--include", "index.json",
                     "--profile", spec.AWS_PROFILE, "--region", spec.AWS_REGION],

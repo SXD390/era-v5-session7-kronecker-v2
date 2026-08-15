@@ -2,11 +2,12 @@
 
 Two stages, because they answer different questions:
 
-  small  8 arms at 11.6M + 3-seed noise bands on A/D/E. This is the full 2x2 factorial
-         and every de-confounding control. Cheap, so nothing gets cut.
-  large  the 4 headline arms at ~124M, one per GPU -- deliberately matched to the ~121M
-         scale at which the instructor reports being stuck, which is the only reason this
-         is worth paying for.
+  small  round 1: 8 arms at 11.6M + 3-seed noise bands on A/D/E.
+  large  round 1: the 4 headline arms at ~124M.
+  r1/r2  round 2: the same 4 arms (A/D/E/Dt) at 11.6M and 30.0M trunk, on the SAME token
+         count. Equal tokens is the whole design -- round 1 moved scale and token budget
+         together and could attribute its result to neither, so the rungs here differ in
+         exactly one thing.
 
 Jobs are independent processes pinned to one GPU each with CUDA_VISIBLE_DEVICES. No DDP,
 no gradient synchronisation, nothing to get subtly wrong. Session 6 left a 4-rank config
@@ -29,8 +30,17 @@ from kron import spec  # noqa: E402
 TRAIN = os.path.join(ROOT, "src", "kron", "train_kron.py")
 
 
-def jobs_for(stage, small_tokens, large_tokens, noise_tokens):
+def jobs_for(stage, small_tokens, large_tokens, noise_tokens, rung_tokens=None):
     js = []
+    # Round 2. One arm per GPU; the wall clock is the slowest arm, not the sum, so the
+    # fourth slot is free and Dt rides along for nothing.
+    for st, scale, batch in (("r1", "local", 32), ("r2", "mid", 16)):
+        if stage in (st, "round2"):
+            for a in spec.GPU_ARMS:
+                js.append(dict(name=f"{st}_{a}", arms=a, scale=scale,
+                               tokens=rung_tokens, seeds="1234", batch=batch))
+    if stage in ("r1", "r2", "round2"):
+        return js
     if stage in ("small", "all"):
         for a in [x.key for x in spec.ARMS]:
             js.append(dict(name=f"small_{a}", arms=a, scale="local",
@@ -49,7 +59,7 @@ def run(job, gpu, logdir):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
     log = os.path.join(logdir, f"{job['name']}.log")
     cmd = [sys.executable, TRAIN, "--arms", job["arms"], "--scale", job["scale"],
-           "--device", "cuda", "--tokens", str(job["tokens"]),
+           "--device", job.get("device", "cuda"), "--tokens", str(job["tokens"]),
            "--seeds", job["seeds"], "--batch-size", str(job["batch"]),
            "--eval-blocks", "24", "--out", job["name"]]
     t0 = time.time()
@@ -62,8 +72,11 @@ def run(job, gpu, logdir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", default="all", choices=["small", "large", "all"])
+    ap.add_argument("--stage", default="all",
+                    choices=["small", "large", "all", "r1", "r2", "round2"])
     ap.add_argument("--gpus", type=int, default=None)
+    ap.add_argument("--device", default="cuda",
+                    help="cpu/mps let the exact box code path be rehearsed for free")
     # Work sharding across independent boxes. The arms were already independent
     # processes, so spreading them over N single-GPU instances is the same computation
     # as N GPUs in one box -- it just survives a capacity shortage on large instances.
@@ -72,14 +85,21 @@ def main():
     ap.add_argument("--small-tokens", type=int, default=40_000_000)
     ap.add_argument("--noise-tokens", type=int, default=20_000_000)
     ap.add_argument("--large-tokens", type=int, default=390_000_000)
+    ap.add_argument("--rung-tokens", type=int, default=None,
+                    help="round 2: tokens per arm, IDENTICAL at both rungs")
     args = ap.parse_args()
 
     import torch
-    n_gpu = args.gpus or max(1, torch.cuda.device_count())
+    n_gpu = args.gpus or max(1, torch.cuda.device_count()
+                             if args.device == "cuda" else 1)
     logdir = os.path.join(ROOT, "output", "logs")
     os.makedirs(logdir, exist_ok=True)
 
-    js = jobs_for(args.stage, args.small_tokens, args.large_tokens, args.noise_tokens)
+    if args.stage in ("r1", "r2", "round2") and not args.rung_tokens:
+        raise SystemExit("--rung-tokens is required for round-2 stages; it comes from "
+                         "tools/hunt.py's budget plan, not from a default here")
+    js = jobs_for(args.stage, args.small_tokens, args.large_tokens, args.noise_tokens,
+                  args.rung_tokens)
     if args.nshards > 1:
         # Arm A is the oracle for every decode diagnostic, so every shard needs its own
         # copy of it. Cheap, and it removes a cross-instance dependency that would
@@ -89,6 +109,8 @@ def main():
         for j in allj:
             if j["name"].endswith("_A") and j not in js:
                 js.insert(0, j)
+    for j in js:
+        j["device"] = args.device
     print(f"{len(js)} jobs (shard {args.shard}/{args.nshards}) across {n_gpu} GPUs",
           flush=True)
     q = queue.Queue()

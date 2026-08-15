@@ -262,4 +262,16 @@ def test_r2_rung_is_the_size_the_plan_claims():
     voc = sum(p.numel() for n, p in m.named_parameters()
               if "tok_emb" in n or n.startswith("head."))
     trunk = sum(p.numel() for p in m.parameters()) - voc
-    assert abs(trunk - 30_000_000) < 250_000, f"R2 trunk is {trunk:,}, plan says 30.0M"
+    assert trunk == spec.R2_MODEL.trunk_params, f"R2 trunk is {trunk:,}"
+
+
+def test_declared_trunk_params_match_built_models():
+    """Every ModelSpec's declared trunk count is what a built arm A actually has."""
+    for name, ms in (("LOCAL", spec.LOCAL_MODEL), ("R2", spec.R2_MODEL),
+                     ("GPU", spec.GPU_MODEL)):
+        bb, lb, tl = build_byte_tables(spec.TOKENIZER, ms.vocab_size, spec.POS_DIM)
+        m, _ = M.build(spec.ARMS_BY_KEY["A"], ms, bb, lb, tl, torch.device("cpu"))
+        voc = sum(p.numel() for n, p in m.named_parameters()
+                  if "tok_emb" in n or n.startswith("head."))
+        got = sum(p.numel() for p in m.parameters()) - voc
+        assert got == ms.trunk_params, f"{name}: declared {ms.trunk_params:,}, built {got:,}"

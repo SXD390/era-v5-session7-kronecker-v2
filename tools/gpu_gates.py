@@ -13,6 +13,11 @@ compute:
                    but meaningless number.
   4 throughput  -- measure, re-cost, and abort if reality is more than 2x the estimate.
                    Better to lose five minutes than ninety.
+  5 corpus      -- the synced corpus holds the token count the ledger planned. A partial
+                   s3 sync leaves a directory that exists and lanes that are short, and
+                   round 2's entire premise is that no lane repeats. Training on a
+                   truncated corpus would quietly reintroduce the repetition the ledger
+                   exists to forbid.
 """
 import argparse
 import math
@@ -42,9 +47,31 @@ def main():
     dev = torch.device(args.device)
     ok = True
 
+    print(f"[0] corpus: {spec.CORPUS}")
+    try:
+        import json
+        idx = json.load(open(spec.CORPUS_INDEX))
+        short = []
+        for lane, rec in idx["lanes"].items():
+            n = os.path.getsize(os.path.join(spec.CORPUS,
+                                             f"{lane}.train.bin")) // 2
+            if n != rec["train_tokens"]:
+                short.append(f"{lane} {n:,}/{rec['train_tokens']:,}")
+        total = sum(r["train_tokens"] for r in idx["lanes"].values())
+        print(f"    {total:,} train tokens across {len(idx['lanes'])} lanes")
+        if short:
+            print(f"    SHORT: {', '.join(short)}")
+            ok = False
+    except Exception as e:
+        print(f"    corpus unreadable: {type(e).__name__}: {e}")
+        ok = False
+
     n_dev = torch.cuda.device_count() if dev.type == "cuda" else 1
     print(f"[1] devices visible: {n_dev}")
-    for i in range(n_dev):
+    # Guard the name lookup on the device type, not on the count: the count is forced to
+    # 1 for CPU, so an unguarded get_device_name makes the whole gate script
+    # unrehearsable off a GPU box -- which is when rehearsing it is worth most.
+    for i in range(n_dev if dev.type == "cuda" else 0):
         print(f"    {i}: {torch.cuda.get_device_name(i)}")
     if dev.type == "cuda" and n_dev < 1:
         ok = False
