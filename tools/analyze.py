@@ -104,7 +104,10 @@ def main():
     tables = (bb.to(dev), lb.to(dev), tl.to(dev))
 
     # ---------------------------------------------------------- noise bands
-    bands = {}
+    # Where each band CAME FROM is part of the result. Round 2 buys no seed replicates,
+    # so without this the threshold silently falls back to a hardcoded 5% and a verdict
+    # computed against a constant reads exactly like one computed against a measurement.
+    bands, band_src = {}, {}
     for arm in spec.NOISE_ARMS:
         name = f"noise_{arm}.json"
         cands = (_RUNMAP or {}).get(name) or (
@@ -117,6 +120,12 @@ def main():
         for lane in runs[0]["bpb"]:
             per_lane[lane] = spread_pct([r["bpb"][lane] for r in runs])
         bands[arm] = per_lane
+        # A band carried in from an earlier run is legitimate but must be labelled: it
+        # was measured at a different token budget, and quoting it as this run's noise
+        # is the borrowed-denominator mistake in a new costume.
+        band_src[arm] = dict(files=cands, n_runs=len(runs),
+                             tokens=sorted({r.get("tokens") for r in runs}),
+                             borrowed=any("gpu" in c or "shard" in c for c in cands))
 
     # ---------------------------------------------------------- diagnostics
     diags, scales = {}, {}
@@ -166,18 +175,31 @@ def main():
             con_gap = (out["D"][lane]["confident"].get("chimera_bp", 0)
                        - out["E"][lane]["confident"].get("chimera_bp", 0))
             band = bands.get("E", {}).get(lane) or bands.get("D", {}).get(lane)
+            src = ("measured" if band is not None and not any(
+                       v.get("borrowed") for v in band_src.values())
+                   else "borrowed" if band is not None else "DEFAULT")
             # Noise band is a percentage on bpb; convert to a bp threshold on a rate.
-            thresh_bp = round((band or 5.0) * 100)
-            ok = (amb_gap > thresh_bp) and (con_gap <= thresh_bp)
+            thresh_bp = round((band if band is not None else 5.0) * 100)
+            # A lane whose threshold is a hardcoded constant cannot support a claim. It
+            # is reported with its gaps so the reader can see them, and excluded from
+            # the verdict rather than counted as if a band had been measured.
+            ok = (src != "DEFAULT" and amb_gap > thresh_bp and con_gap <= thresh_bp)
             detail[lane] = dict(ambiguous_gap_bp=amb_gap, confident_gap_bp=con_gap,
-                                threshold_bp=thresh_bp, supports=bool(ok),
+                                threshold_bp=thresh_bp, threshold_source=src,
+                                supports=bool(ok),
                                 n_ambiguous=out["D"][lane]["ambiguous"].get("n", 0))
             if ok:
                 lanes_supporting.append(lane)
+        srcs = {d["threshold_source"] for d in detail.values()}
         verdict[scale] = dict(
             lanes_supporting=sorted(lanes_supporting),
             n_lanes_supporting=len(lanes_supporting),
-            c1_supported=len(lanes_supporting) >= 2,
+            c1_supported=len(lanes_supporting) >= 2 and "DEFAULT" not in srcs,
+            threshold_sources=sorted(srcs),
+            threshold_provenance=band_src,
+            inconclusive_reason=("no noise band available; thresholds are a hardcoded "
+                                 "default and no lane can support a claim"
+                                 if "DEFAULT" in srcs else None),
             per_lane=detail)
 
     # ---------------------------------------------------------- parameter table (C4)
