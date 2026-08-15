@@ -41,6 +41,8 @@ def main():
                 grid_classes=spec.POS_DIM * spec.BYTE_CLASSES,
                 local_vocab=spec.LOCAL_MODEL.vocab_size,
                 pos_dim=spec.POS_DIM, char_dim=spec.CHAR_DIM,
+                peak_tflops=spec.A10G_PEAK_TFLOPS,
+                training_precision=spec.TRAINING_PRECISION,
                 arms=[dict(key=a.key, label=a.label, input=a.input_path,
                            head=a.output_head, isolates=a.isolates,
                            tied=a.tied, cap=a.capacity_matched) for a in spec.ARMS],
@@ -244,7 +246,13 @@ input wants <em>meaning</em>, output wants <em>discrimination</em> — is about
 /* ---------------- bandwidth ---------------- */
 if (D.telemetry && D.telemetry.rows && D.telemetry.rows.length) {
   const rows = D.telemetry.rows, r0 = (rows.find(r=>(r.arm||'').startsWith('A'))||rows[0]).derived;
-  const mfu = rows.map(r=>r.derived.mfu_pct).filter(x=>x!=null);
+  // Reconstruct achieved TFLOP/s so legacy telemetry (which stored mfu_pct against the
+  // bf16 peak while the run was fp32) re-renders against the right denominator.
+  const PEAKS = D.peak_tflops, PREC = D.training_precision;
+  const tfs = rows.map(r=>r.derived.tflop_s != null ? r.derived.tflop_s
+                          : (r.derived.mfu_pct||0)/100*PEAKS.bf16);
+  const mfu = tfs.map(t=>100*t/PEAKS[PREC]);
+  const mfuBf = tfs.map(t=>100*t/PEAKS.bf16);
   const bw  = rows.map(r=>r.derived.bandwidth_floor_pct_of_peak).filter(x=>x!=null);
   add(`<section><h2>The fourth axis: it costs bandwidth too</h2>
   <p>The saving above is parameters and optimizer state — paid once. The output head also
@@ -266,14 +274,23 @@ if (D.telemetry && D.telemetry.rows && D.telemetry.rows.length) {
   <div class="scroll"><table><thead><tr><th>shard</th><th>job</th><th>gpu util</th>
   <th>MFU</th><th>logits-traffic floor</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${r.shard}</td><td>${r.job}</td>
-   <td>${r.measured.gpu_util_pct}%</td><td>${(r.derived.mfu_pct||0).toFixed(2)}%</td>
+   <td>${r.measured.gpu_util_pct}%</td><td>${mfu[rows.indexOf(r)].toFixed(1)}%</td>
    <td>${(r.derived.bandwidth_floor_pct_of_peak||0).toFixed(1)}% of peak</td></tr>`).join('')}
   </tbody></table></div>
   <p><code>utilization.gpu</code> reports the fraction of sample time with at least one
   kernel resident — <em>not</em> the fraction of math units in use. MFU is
-  <b>${Math.min(...mfu).toFixed(1)}–${Math.max(...mfu).toFixed(1)}%</b> and logits traffic
-  is <b>${Math.min(...bw).toFixed(1)}–${Math.max(...bw).toFixed(1)}%</b> of peak bandwidth.
-  Busy almost always, saturating neither.</p>
+  <b>${Math.min(...mfu).toFixed(1)}–${Math.max(...mfu).toFixed(1)}%</b>, quoted against the
+  <b>${PREC}</b> peak of ${PEAKS[PREC]} TFLOP/s because that is the precision these runs use:
+  there is no <code>autocast</code> and PyTorch leaves <code>allow_tf32</code> off, so no
+  tensor core is engaged. Against the bf16 tensor-core peak the same throughput reads
+  <b>${Math.min(...mfuBf).toFixed(1)}–${Math.max(...mfuBf).toFixed(1)}%</b> — that number
+  measures what is left on the table by not using tensor cores (~4×), not how busy the
+  device is. Logits traffic is
+  <b>${Math.min(...bw).toFixed(1)}–${Math.max(...bw).toFixed(1)}%</b> of peak bandwidth.</p>
+  <p>So the device is <b>compute-bound at about half saturation</b> in the precision it is
+  running — not starved on kernel size. Every trunk GEMM produces 256–32,768 output tiles
+  against 80 SMs, and every arithmetic intensity clears the fp32 machine balance of
+  52 FLOP/byte. The lever is precision, not batch size.</p>
   <p style="color:var(--dim);font-size:15px">Two caveats kept in the open: the bandwidth
   number is a <em>floor</em> (logits only, ignoring weights and activations), and
   <code>utilization.memory</code> is a duty cycle, not a fraction of peak bandwidth.
