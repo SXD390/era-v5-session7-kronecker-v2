@@ -445,6 +445,47 @@ def main():
           "saturation point is unmeasured** — that is the next experiment, and it is the "
           "honest limit of this result.\n")
 
+    # ---------------------------------------------------------- live telemetry
+    A("\n## The run, as it happened\n")
+    A("The localhost dashboard reads a stdlib-only agent on the box over SSM-authorised "
+      "port 8777, scraping only things the run already writes — `nvidia-smi`, the per-job "
+      "training logs, the output directory — so it adds no instrumentation to the training "
+      "path and cannot change a result.\n")
+
+    A("\n![Four arms of R1 training in parallel, one per A10G]"
+      "(docs/img/dashboard-r1-four-arms.png)\n")
+    A("**R1, all four arms in parallel.** 555.6k tok/s aggregate across the box, four "
+      "A10Gs at 98–100%, hottest 72 °C. The per-arm throughput spread is the thesis showing "
+      "up in wall-clock: `r1_D` runs at 169.4k tok/s against `r1_A`'s 116.5k on an "
+      "*identical trunk*, because D emits a 32×257 byte grid where A materialises a "
+      "32,768-way logits tensor.\n")
+
+    A("\n![Both rungs running concurrently with per-GPU arm attribution]"
+      "(docs/img/dashboard-both-rungs.png)\n")
+    A("**Both rungs at once, after rescheduling.** Two cards fell idle when `r1_D` and "
+      "`r1_Dt` finished early. Makespan is set by the *longest* job, so filling them with "
+      "the two short R2 arms would have gained nothing — the two **long** arms went on "
+      "instead, moving the finish 20:09 → 19:57. The arms are independent models; nothing "
+      "required `r2_E` to wait for `r1_E`.\n")
+    A("Read the reserved-memory column: **`r2_A` holds 13.3 GB against `r2_E`'s 9.6 GB** on "
+      "the same trunk. That 3.7 GB is the vocabulary logits tensor and its gradient — the "
+      "cost the byte head deletes, visible live rather than only in the parameter table. "
+      "(`reserved` is `nvidia-smi`'s figure, which is PyTorch's reserved pool, not live "
+      "tensors — identical arms differ by GB on allocator history alone.)\n")
+
+    A("\n![Round 1's job table showing the same arm trained on four shards]"
+      "(docs/img/round1-oracle-duplication.png)\n")
+    A("**Round 1, for contrast — and the reason round 2 used one box.** Four independent "
+      "instances each had to train their own copy of the oracle arm, so `small_A` and "
+      "`noise_A` appear four times over, once per shard. Sharding was right; duplicating "
+      "the shared dependency was not (D32). One box fixes it: arm A is trained once and "
+      "the other arms read it off local disk.\n")
+    A("Also visible: `small_F`, the latent/KL arm — the instructor's own suggested "
+      "direction — sitting at **loss 5822.9087 with gradient norm 217.202** while every "
+      "other arm is between 4 and 9. It produced 100% hallucination at both scales and is "
+      "reported as unresolved rather than refuted, because it is confounded with the same "
+      "undertraining as everything else in that run.\n")
+
     A("\n## How to run\n")
     A("```bash\nuv venv --python 3.11 .venv\n"
       "uv pip install --python .venv/bin/python torch numpy tokenizers pytest\n\n"
