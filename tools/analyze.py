@@ -46,15 +46,29 @@ def gather(collected):
     This is the path that makes the on-box analysis optional: if the backstop cuts the
     box short, the training is already banked and the adjudication can happen here.
     """
-    cks, runs = {}, {}
+    # Two bundle shapes exist. Round 1 sharded across four boxes, so `collect` produced
+    # <root>/shard0/output/...; round 2 is one box and `collect --prefix r2` produces
+    # <root>/output/... with no shard level. Handling only the first silently returned
+    # zero checkpoints for round 2 -- and an analysis with no checkpoints does not error,
+    # it writes a file with no verdict in it, which is the exact failure D31 exists to
+    # stop. Detect the shape instead of assuming it, and refuse an empty bundle.
+    roots = []
+    if os.path.isdir(os.path.join(collected, "output")):
+        roots.append(os.path.join(collected, "output"))          # single-run bundle
     for shard in sorted(os.listdir(collected)):
         d = os.path.join(collected, shard, "output")
-        if not os.path.isdir(d):
-            continue
+        if os.path.isdir(d):
+            roots.append(d)                                       # sharded bundle
+    cks, runs = {}, {}
+    for d in roots:
         for f in sorted(glob.glob(os.path.join(d, "ckpt", "*.pt"))):
             cks.setdefault(os.path.basename(f), f)
         for f in sorted(glob.glob(os.path.join(d, "*.json"))):
             runs.setdefault(os.path.basename(f), []).append(f)
+    if not cks:
+        raise SystemExit(
+            f"no checkpoints found under {collected!r} (looked in {len(roots)} "
+            f"output dir(s)). Refusing to write an analysis with nothing in it.")
     return cks, runs
 
 
