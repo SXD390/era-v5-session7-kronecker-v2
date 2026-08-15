@@ -136,7 +136,19 @@ SELF_TERMINATE_MINUTES = 150      # hard backstop in user-data
 # fraction. Both are peak/dense numbers -- the point of quoting them is to show how far
 # from peak this workload runs, so an optimistic denominator is the honest one.
 A10G_PEAK_TFLOPS_BF16 = 125.0
+A10G_PEAK_TFLOPS_TF32 = 62.5
+A10G_PEAK_TFLOPS_FP32 = 31.5
 A10G_PEAK_BW_GBS = 600.0
+
+# MFU must be quoted against the peak of the precision ACTUALLY USED. train_kron has no
+# autocast, and PyTorch leaves matmul.allow_tf32 off by default, so these runs are plain
+# fp32 -- peak 31.5 TFLOP/s, not 125. Dividing measured throughput by the bf16 peak
+# understates efficiency by ~4x and reads as "the GPU is idle" when it is about half
+# saturated. Round 1's README carries exactly that error (its "6.0-13.2% MFU" is
+# 24-53% against fp32). Sixth denominator slip in this course; see D14, D17, D25, D33.
+TRAINING_PRECISION = "fp32"
+A10G_PEAK_TFLOPS = {"fp32": A10G_PEAK_TFLOPS_FP32, "tf32": A10G_PEAK_TFLOPS_TF32,
+                    "bf16": A10G_PEAK_TFLOPS_BF16}
 
 
 @dataclass(frozen=True)

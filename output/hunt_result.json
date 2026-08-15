@@ -1,0 +1,47 @@
+{
+  "instance": "i-09b818707d77e69c4",
+  "region": "us-east-2",
+  "plan": {
+    "hourly": 3.589875,
+    "budget": 15.0,
+    "setup_hours": 0.25,
+    "train_hours": 3.93,
+    "tokens_per_arm": 504505497,
+    "deadline_minutes": 250,
+    "waves": [
+      {
+        "rung": "R1",
+        "scale": "local",
+        "trunk": 11602176,
+        "tokens": 504505497,
+        "tok_per_param": 43.5,
+        "hours": 1.21,
+        "cost": 4.34
+      },
+      {
+        "rung": "R2",
+        "scale": "mid",
+        "trunk": 30038944,
+        "tokens": 504505497,
+        "tok_per_param": 16.8,
+        "hours": 2.72,
+        "cost": 9.76
+      }
+    ]
+  },
+  "option": {
+    "region": "us-east-2",
+    "az": "us-east-2c",
+    "market": "spot",
+    "price": 2.8719,
+    "effective": 3.589875,
+    "score": 3,
+    "quota": 64,
+    "hours": 4.178418468609631,
+    "itype": "g5.12xlarge",
+    "gpus": 4,
+    "chip": "A10G",
+    "gpu_mem": 24,
+    "vcpu": 48
+  }
+}

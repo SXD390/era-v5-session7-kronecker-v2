@@ -34,7 +34,13 @@ def jobs_for(stage, small_tokens, large_tokens, noise_tokens, rung_tokens=None):
     js = []
     # Round 2. One arm per GPU; the wall clock is the slowest arm, not the sum, so the
     # fourth slot is free and Dt rides along for nothing.
-    for st, scale, batch in (("r1", "local", 32), ("r2", "mid", 16)):
+    # Both rungs use the SAME batch size. The design claim is that the rungs differ in
+    # exactly one thing -- parameter count -- and a different batch size is a second
+    # difference, changing the number of optimizer steps and the noise scale of every
+    # gradient. It also costs throughput at these sizes, where kernels are small enough
+    # that launch overhead dominates. 32 x 512 x 32768 fp32 logits is 2.1 GB for arm A,
+    # comfortable on a 23 GB A10G.
+    for st, scale, batch in (("r1", "local", 32), ("r2", "mid", 32)):
         if stage in (st, "round2"):
             for a in spec.GPU_ARMS:
                 js.append(dict(name=f"{st}_{a}", arms=a, scale=scale,
@@ -53,6 +59,37 @@ def jobs_for(stage, small_tokens, large_tokens, noise_tokens, rung_tokens=None):
             js.append(dict(name=f"large_{a}", arms=a, scale="gpu",
                            tokens=large_tokens, seeds="1234", batch=8))
     return js
+
+
+def already(name):
+    """Is this job finished, or in flight right now?
+
+    Long r2 arms get started by hand on cards that fall idle at the r1 barrier -- the
+    arms are independent models, so nothing requires r2_E to wait for r1_E. By the time
+    `--stage r2` runs, some of its jobs are therefore done or running, and without this
+    check the stage launches a SECOND copy on another card: double the work, two
+    processes racing on one output file.
+
+    Two things this got wrong the first time, both of which caused a real duplicate
+    launch on a paid box:
+
+      1. `--` MUST precede the pattern. Without it pgrep parses a pattern beginning with
+         `--` as an option, finds nothing, prints nothing, exits non-zero -- and the
+         "already running" check silently answers no. This is the bug that let
+         `--stage r2` start a second copy of two arms that were already training.
+      2. The pattern is anchored with $ because --out is the last argument and
+         `--out r2_D` is a PREFIX of `--out r2_Dt`. Unanchored, starting Dt makes D look
+         like it is already running and silently skips it.
+    """
+    if os.path.exists(os.path.join(ROOT, "output", f"{name}.json")):
+        return "done"
+    try:
+        if subprocess.run(["pgrep", "-f", "--", f"--out {name}$"],
+                          capture_output=True, text=True).stdout.strip():
+            return "running"
+    except Exception:
+        pass
+    return None
 
 
 def run(job, gpu, logdir):
@@ -111,6 +148,11 @@ def main():
                 js.insert(0, j)
     for j in js:
         j["device"] = args.device
+    skipped = {j["name"]: already(j["name"]) for j in js}
+    skipped = {k: v for k, v in skipped.items() if v}
+    for k, v in sorted(skipped.items()):
+        print(f"  skipping {k}: already {v}", flush=True)
+    js = [j for j in js if j["name"] not in skipped]
     print(f"{len(js)} jobs (shard {args.shard}/{args.nshards}) across {n_gpu} GPUs",
           flush=True)
     q = queue.Queue()

@@ -39,13 +39,39 @@ INGEST_S6 = os.path.join(S6, "corpus", "_ingested")
 
 LANES = ["web", "code", "math", "stem", "reason", "longctx", "indic", "agentic"]
 
+# THE MIXTURE THE TRAINER ACTUALLY USES, imported rather than restated. The first version
+# of this ledger computed demand from Session 5's corpus shares while train_kron.py drew
+# a FLAT 1/8 per lane, so it gated a mixture nobody was running: it reported every lane
+# at or under 1.0 epochs when `math` was really at 2.06 and `agentic` at 1.93. A ledger
+# that models a different mixture than the trainer is not a gate, it is a decoration.
+sys.path.insert(0, os.path.join(spec.SESSION_7, "assignment", "src"))
+from kron.train_kron import FLAT as TRAIN_MIXTURE  # noqa: E402
+
+# Lanes allowed past the one-epoch rule, each with the reason recorded. An exception that
+# is not written down is indistinguishable from a gate that silently passed (D26).
+ACCEPTED_REPEATS = {
+    "math": "no Session 6 expansion exists; 30.7M unique is the entire licensed supply",
+    "agentic": "no Session 6 expansion exists; 32.6M unique is the entire licensed supply",
+}
+
 # The run plan this ledger is gating. Sizing is by TRUNK parameters -- the only tensor
 # budget identical across arms, and the denominator the round-1 record already uses.
 RUNGS = [
     dict(name="R1", n_layer=4, n_head=4, d_model=256, trunk_params=11_600_000),
     dict(name="R2", n_layer=8, n_head=8, d_model=416, trunk_params=30_000_000),
 ]
-TOKENS_PER_ARM = 600_000_000
+# The planned budget was 600M; the run that actually launched uses whatever the hunt's
+# dollar budget bought at the price paid. Read it from the hunt artifact so the epoch
+# numbers describe the run that happened rather than the one that was sketched (D19).
+def _tokens_per_arm(default=600_000_000):
+    try:
+        return int(json.load(open(os.path.join(
+            spec.OUTPUT, "hunt_result.json")))["plan"]["tokens_per_arm"])
+    except Exception:
+        return default
+
+
+TOKENS_PER_ARM = _tokens_per_arm()
 CEILING_TRUNK = 60_000_000          # the stated maximum model size, checked for feasibility
 MAX_EPOCHS = 1.0                    # hard gate: no lane may repeat
 
@@ -320,8 +346,16 @@ def main():
           f"{sum(s6.get(l, {}).get('train_tokens', 0) for l in LANES):>14,}"
           f"{sum(supply.values()):>14,}")
 
-    base = {l: idx["targets"][l] / sum(idx["targets"].values()) for l in LANES}
-    mix, got = solve_mixture(supply, TOKENS_PER_ARM, base)
+    corpus_shares = {l: idx["targets"][l] / sum(idx["targets"].values()) for l in LANES}
+    mix, got = solve_mixture(supply, TOKENS_PER_ARM, corpus_shares)
+
+    # What the CORPUS is built from vs what the TRAINER draws are different questions.
+    # The corpus mixture decides how many unique tokens each lane contributes; the
+    # training mixture decides how many times each is read. Epochs depend on the second.
+    w = {l: TRAIN_MIXTURE.get(l, 0.0) for l in LANES}
+    tot_w = sum(w.values()) or 1.0
+    draw = {l: TOKENS_PER_ARM * w[l] / tot_w for l in LANES}
+    train_epochs = {l: draw[l] / max(1.0, supply[l]) for l in LANES}
 
     print(f"\nmixture at {TOKENS_PER_ARM/1e6:.0f}M tokens/arm "
           f"(Session 5 shares, capped at supply)")
@@ -332,10 +366,21 @@ def main():
         print(f"{l:9}{m['tokens']:>13,}{m['share_bp']/100:>8.2f}%{m['supply']:>14,}"
               f"{m['epochs']:>9.3f}{flag}")
 
-    worst = max(mix[l]["epochs"] for l in LANES)
-    feasible = got >= TOKENS_PER_ARM * 0.999 and worst <= MAX_EPOCHS
+    print(f"\nWHAT THE TRAINER ACTUALLY DRAWS -- flat {1/len(LANES):.3f} per lane")
+    print(f"{'lane':9}{'drawn':>13}{'supply':>14}{'epochs':>9}  note")
+    for l in LANES:
+        note = ""
+        if train_epochs[l] > MAX_EPOCHS:
+            note = ("ACCEPTED: " + ACCEPTED_REPEATS[l]) if l in ACCEPTED_REPEATS \
+                   else "*** UNDECLARED REPEAT ***"
+        print(f"{l:9}{draw[l]:>13,.0f}{supply[l]:>14,}{train_epochs[l]:>9.3f}  {note}")
+
+    undeclared = [l for l in LANES
+                  if train_epochs[l] > MAX_EPOCHS and l not in ACCEPTED_REPEATS]
+    worst = max(train_epochs[l] for l in LANES)
+    feasible = got >= TOKENS_PER_ARM * 0.999 and not undeclared
     ceiling_tokens = CEILING_TRUNK * 20
-    ceil_mix, ceil_got = solve_mixture(supply, ceiling_tokens, base)
+    ceil_mix, ceil_got = solve_mixture(supply, ceiling_tokens, corpus_shares)
     ceil_ok = ceil_got >= ceiling_tokens * 0.999 and \
         max(ceil_mix[l]["epochs"] for l in LANES) <= MAX_EPOCHS
 
@@ -347,7 +392,10 @@ def main():
     print(f"  ceiling check: {CEILING_TRUNK/1e6:.0f}M trunk @ 20 tok/param "
           f"= {ceiling_tokens/1e6:.0f}M tokens -> "
           f"{'REACHABLE' if ceil_ok else 'NOT reachable without repetition'}")
-    print(f"  worst lane: {worst:.3f} epochs")
+    print(f"  worst lane under the TRAINING mixture: {worst:.3f} epochs")
+    print(f"  declared repeat exceptions: {sorted(ACCEPTED_REPEATS)}")
+    if undeclared:
+        print(f"  UNDECLARED repeats: {undeclared}")
     print(f"  contaminating shard reuses: {len(contaminating)}")
     for r in contaminating:
         print(f"     !! {r['lane']}/{r['s6_source']} -- S5 consumed "
@@ -362,7 +410,9 @@ def main():
         ceiling=dict(trunk_params=CEILING_TRUNK, tokens=ceiling_tokens, reachable=ceil_ok),
         supply_s5=s5, supply_s6=s6, manifest_disagreements=disagree,
         s5_consumption=cons, shard_overlap=ov,
-        combined_supply=supply, base_shares=base, mixture=mix,
+        combined_supply=supply, base_shares=corpus_shares, mixture=mix,
+        training_mixture=w, training_draw=draw, training_epochs=train_epochs,
+        accepted_repeats=ACCEPTED_REPEATS, undeclared_repeats=undeclared,
         allocated=round(got), worst_epochs=worst,
         feasible=feasible, contaminating=contaminating, verdict=verdict,
     ), open(OUT, "w"), indent=2, sort_keys=True)

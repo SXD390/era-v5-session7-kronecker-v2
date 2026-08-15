@@ -244,14 +244,32 @@ def test_v2_corpus_preserves_session5_prefix():
         assert np.array_equal(ref, new), f"{lane}: Session 5 prefix was rewritten"
 
 
-def test_v2_corpus_matches_the_ledger_allocation():
-    """Token counts come from the ledger, never from a constant in the packer (D19)."""
+def test_v2_corpus_is_self_consistent():
+    """Every lane's .bin holds exactly the token count its own index claims.
+
+    Deliberately NOT compared against the ledger's current per-lane allocation: the
+    corpus was BUILT to a 600M plan, while the run DRAWS whatever the dollar budget
+    bought (504.5M). Those are different quantities and asserting one against the other
+    conflates corpus size with run length -- how many unique tokens exist versus how many
+    get read. A truncated sync is what this catches, and gpu_gates gate 0 repeats it
+    on-box before any training starts.
+    """
     if spec.CORPUS == spec.PACKED:
         pytest.skip("v2 corpus not built")
-    led, idx = _ledger(), json.load(open(spec.CORPUS_INDEX))
-    for lane, m in led["mixture"].items():
+    idx = json.load(open(spec.CORPUS_INDEX))
+    for lane, rec in idx["lanes"].items():
         on_disk = os.path.getsize(os.path.join(spec.CORPUS, f"{lane}.train.bin")) // 2
-        assert on_disk == m["tokens"], f"{lane}: {on_disk:,} on disk, {m['tokens']:,} planned"
+        assert on_disk == rec["train_tokens"], \
+            f"{lane}: {on_disk:,} on disk, index claims {rec['train_tokens']:,}"
+
+
+def test_corpus_is_large_enough_for_the_run():
+    """The corpus must hold at least what the run will draw, in total."""
+    if spec.CORPUS == spec.PACKED:
+        pytest.skip("v2 corpus not built")
+    idx = json.load(open(spec.CORPUS_INDEX))
+    have = sum(r["train_tokens"] for r in idx["lanes"].values())
+    assert have >= _ledger()["tokens_per_arm"], f"corpus {have:,} < run draw"
 
 
 def test_r2_rung_is_the_size_the_plan_claims():
@@ -275,3 +293,37 @@ def test_declared_trunk_params_match_built_models():
                   if "tok_emb" in n or n.startswith("head."))
         got = sum(p.numel() for p in m.parameters()) - voc
         assert got == ms.trunk_params, f"{name}: declared {ms.trunk_params:,}, built {got:,}"
+
+
+def test_ledger_models_the_mixture_the_trainer_uses():
+    """The ledger's epoch gate must be computed from train_kron's own FLAT mixture.
+
+    The first version derived demand from Session 5's CORPUS shares while the trainer
+    drew a flat 1/8 per lane. Every lane read <=1.0 epochs when math was really at 2.06.
+    A gate that models a different mixture than the trainer is not a gate.
+    """
+    from kron.train_kron import FLAT
+    led = _ledger()
+    assert set(led["training_mixture"]) >= set(FLAT), "ledger lost lanes the trainer draws"
+    for lane, w in FLAT.items():
+        assert led["training_mixture"][lane] == w, f"{lane}: ledger {led['training_mixture'][lane]} vs trainer {w}"
+
+
+def test_every_repeated_lane_is_declared():
+    """A lane over one epoch is allowed only with a written reason. An undeclared repeat
+    is indistinguishable from a gate that silently passed (D26)."""
+    led = _ledger()
+    over = [l for l, e in led["training_epochs"].items() if e > led["max_epochs"]]
+    for lane in over:
+        assert lane in led["accepted_repeats"], f"{lane} repeats {led['training_epochs'][lane]:.2f}x undeclared"
+        assert len(led["accepted_repeats"][lane]) > 20, f"{lane}: reason too thin to be a reason"
+    assert led["undeclared_repeats"] == []
+
+
+def test_ledger_budget_matches_the_run_that_launched():
+    """Epoch numbers must describe the run that happened, not the one that was planned."""
+    import json as _j
+    p = os.path.join(spec.OUTPUT, "hunt_result.json")
+    if not os.path.exists(p):
+        pytest.skip("no hunt result")
+    assert _ledger()["tokens_per_arm"] == _j.load(open(p))["plan"]["tokens_per_arm"]

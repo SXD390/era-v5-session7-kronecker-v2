@@ -1,0 +1,32 @@
+{
+  "failed": [],
+  "n_gpu": 4,
+  "results": [
+    {
+      "gpu": 0,
+      "job": "r1_A",
+      "rc": 0,
+      "secs": 4347.3
+    },
+    {
+      "gpu": 1,
+      "job": "r1_D",
+      "rc": 0,
+      "secs": 2993.1
+    },
+    {
+      "gpu": 3,
+      "job": "r1_Dt",
+      "rc": 0,
+      "secs": 3208.0
+    },
+    {
+      "gpu": 2,
+      "job": "r1_E",
+      "rc": 0,
+      "secs": 4520.4
+    }
+  ],
+  "stage": "r1",
+  "wall_secs": 4520.4
+}

@@ -1,5 +1,9 @@
 {
-  "allocated": 600000000,
+  "accepted_repeats": {
+    "agentic": "no Session 6 expansion exists; 32.6M unique is the entire licensed supply",
+    "math": "no Session 6 expansion exists; 30.7M unique is the entire licensed supply"
+  },
+  "allocated": 504505497,
   "base_shares": {
     "agentic": 0.0967741935483871,
     "code": 0.12903225806451613,
@@ -32,51 +36,51 @@
   "mixture": {
     "agentic": {
       "epochs": 1.0,
-      "share_bp": 544,
+      "share_bp": 647,
       "supply": 32635936,
       "tokens": 32635936
     },
     "code": {
-      "epochs": 0.5387,
-      "share_bp": 1431,
+      "epochs": 0.4429,
+      "share_bp": 1399,
       "supply": 159395386,
-      "tokens": 85870445
+      "tokens": 70591325
     },
     "indic": {
-      "epochs": 0.4167,
-      "share_bp": 2147,
+      "epochs": 0.3426,
+      "share_bp": 2099,
       "supply": 309094556,
-      "tokens": 128805668
+      "tokens": 105886987
     },
     "longctx": {
-      "epochs": 0.4643,
-      "share_bp": 1073,
+      "epochs": 0.3817,
+      "share_bp": 1049,
       "supply": 138721848,
-      "tokens": 64402834
+      "tokens": 52943493
     },
     "math": {
       "epochs": 1.0,
-      "share_bp": 511,
+      "share_bp": 608,
       "supply": 30673782,
       "tokens": 30673782
     },
     "reason": {
-      "epochs": 0.3208,
-      "share_bp": 1073,
+      "epochs": 0.2638,
+      "share_bp": 1049,
       "supply": 200730647,
-      "tokens": 64402834
+      "tokens": 52943493
     },
     "stem": {
-      "epochs": 0.4103,
-      "share_bp": 1073,
+      "epochs": 0.3373,
+      "share_bp": 1049,
       "supply": 156946175,
-      "tokens": 64402834
+      "tokens": 52943493
     },
     "web": {
-      "epochs": 0.2196,
-      "share_bp": 2147,
+      "epochs": 0.1806,
+      "share_bp": 2099,
       "supply": 586466318,
-      "tokens": 128805668
+      "tokens": 105886987
     }
   },
   "rungs": [
@@ -417,7 +421,38 @@
       "train_tokens": 525996007
     }
   },
-  "tokens_per_arm": 600000000,
+  "tokens_per_arm": 504505497,
+  "training_draw": {
+    "agentic": 63063187.125,
+    "code": 63063187.125,
+    "indic": 63063187.125,
+    "longctx": 63063187.125,
+    "math": 63063187.125,
+    "reason": 63063187.125,
+    "stem": 63063187.125,
+    "web": 63063187.125
+  },
+  "training_epochs": {
+    "agentic": 1.9323235321027716,
+    "code": 0.3956399787193338,
+    "indic": 0.2040255510841155,
+    "longctx": 0.45460169421185914,
+    "math": 2.0559312550698836,
+    "reason": 0.31416820534135975,
+    "stem": 0.40181410681082225,
+    "web": 0.1075307910948093
+  },
+  "training_mixture": {
+    "agentic": 1.0,
+    "code": 1.0,
+    "indic": 1.0,
+    "longctx": 1.0,
+    "math": 1.0,
+    "reason": 1.0,
+    "stem": 1.0,
+    "web": 1.0
+  },
+  "undeclared_repeats": [],
   "verdict": "PASS",
-  "worst_epochs": 1.0
+  "worst_epochs": 2.0559312550698836
 }

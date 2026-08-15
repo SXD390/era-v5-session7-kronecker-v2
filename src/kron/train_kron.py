@@ -67,7 +67,8 @@ def l0_gate(model, x, y, m, vocab_size):
 
 
 def train_arm(arm, *, model_spec, run_spec, data, tables, dev, seed=1234,
-              eval_blocks=24, log_every=50, tag=""):
+              eval_blocks=24, log_every=50, tag="", ckpt_stem=None,
+              scale_key="", milestones=(0.25, 0.5, 0.75)):
     bb, lb, tl = tables
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -87,6 +88,13 @@ def train_arm(arm, *, model_spec, run_spec, data, tables, dev, seed=1234,
 
     hist, seen, t0 = [], 0, time.time()
     l0_observed = l0_expected = mcl = None
+    # Milestone checkpoints, so a spot reclaim costs a fraction of an arm rather than the
+    # whole thing. Keyed on STEP, not wall-clock: the arms run at different speeds, so
+    # only a step-aligned save gives a set of checkpoints that can still be compared to
+    # each other. The highest milestone every arm reached is a matched -- if shorter --
+    # experiment. Without one of these, an interrupted arm leaves nothing on disk at all
+    # and the 120s S3 syncer has nothing to copy.
+    marks = sorted({max(1, int(steps * m)) for m in milestones}) if ckpt_stem else []
     for step in range(steps):
         for g in opt.param_groups:
             g["lr"] = lr_at(step, steps, run_spec.base_lr)
@@ -113,6 +121,15 @@ def train_arm(arm, *, model_spec, run_spec, data, tables, dev, seed=1234,
         opt.step()
         seen += x.numel()
         lv = float(loss.detach())
+        if marks and step >= marks[0]:
+            mk = marks.pop(0)
+            try:
+                torch.save({"state": model.state_dict(), "arm": arm.key, "seed": seed,
+                            "scale": scale_key, "step": step, "steps": steps,
+                            "tokens": seen, "partial": True},
+                           f"{ckpt_stem}.step{mk}.pt")
+            except Exception as e:                 # never let a snapshot kill the run
+                print(f"  [{arm.key}{tag}] milestone save failed: {e}", flush=True)
         if step % log_every == 0 or step == steps - 1:
             hist.append(dict(step=step, tokens=seen, loss=round(lv, 5),
                              grad_norm=round(gn, 5)))
@@ -171,9 +188,14 @@ def main():
         for seed in [int(s) for s in args.seeds.split(",")]:
             rs = spec.RunSpec(tokens=args.tokens, batch_size=args.batch_size,
                               seq_len=ms.seq_len, base_lr=3e-3)
+            ckdir = os.path.join(spec.OUTPUT, "ckpt")
+            os.makedirs(ckdir, exist_ok=True)
             mdl, rec = train_arm(arm, model_spec=ms, run_spec=rs, data=data,
                                  tables=tables, dev=dev, seed=seed,
                                  eval_blocks=args.eval_blocks,
+                                 ckpt_stem=os.path.join(
+                                     ckdir, f"{args.out}_{arm.key}_{seed}"),
+                                 scale_key=args.scale,
                                  tag=f"s{seed}" if len(args.seeds.split(",")) > 1 else "")
             runs.append(rec)
             models.append(mdl)

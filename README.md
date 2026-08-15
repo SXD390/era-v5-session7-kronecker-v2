@@ -127,12 +127,18 @@ Measured on the running boxes:
 | 1 | small_B | 98% | 6.87% | 6.9% of peak |
 | 3 | small_D | 96% | 6.03% | 11.1% of peak |
 
-`nvidia-smi`'s `utilization.gpu` sits at 96–98%, which reads like a saturated device. It is not: it reports the **fraction of sample time with at least one kernel resident**, not the fraction of math units in use. MFU is **6.0–13.2%** and logits traffic accounts for only **6.9–13.2%** of peak bandwidth. Busy essentially all the time, saturating neither compute nor memory — the signature of many small latency-bound kernels, which is what `d_model=256` gives you.
+`nvidia-smi`'s `utilization.gpu` sits at 96–98%, which reads like a saturated device. It is not: it reports the **fraction of sample time with at least one kernel resident**, not the fraction of math units in use.
+
+
+MFU is **23.7–52.5%** — quoted against the **fp32** peak of 31.5 TFLOP/s, because that is the precision these runs actually use. `train_kron` has no `autocast` and PyTorch leaves `matmul.allow_tf32` off by default, so no tensor core is engaged at all. Against the bf16 tensor-core peak the same throughput reads **6.0–13.2%**, which is the number to quote only if the point being made is *how much is left on the table by not using tensor cores* — roughly 4×. Logits traffic accounts for **6.9–13.2%** of peak bandwidth.
+
+
+So the device is compute-bound and about half saturated in the precision it is running, not starved on kernel size: every GEMM in the trunk produces 256–32,768 output tiles against 80 SMs, and every arithmetic intensity sits above the fp32 machine balance of 52 FLOP/byte. The headroom is precision, not batch size — `B*T = 16,384` rows already fills the machine.
 
 > **Two honest caveats.** The bandwidth number is a *floor*: it counts only logits traffic and ignores weights, activations and optimizer state, so real traffic is higher. And `utilization.memory` is a duty cycle, not a fraction of peak bandwidth — conflating the two is precisely the denominator error this course has now made five times. Settling whether this workload is bandwidth-limited requires a profiler measuring achieved GB/s, which was not run.
 
 
-The practical consequence is that a bigger batch is **not** the free win it looks like here, because logits traffic scales linearly with batch. The lever is fewer and larger kernels. But the finding that matters for this assignment is the 3.98× one: the vocabulary-sized head is not only a parameter and optimizer-state cost, it is an activation-memory and bandwidth cost at every step, and deleting it collects on all four axes.
+The practical consequence is that a bigger batch is **not** the free win it looks like here — `B*T` already fills the SM array, so widening it buys ~5%, and logits traffic scales linearly with it. Nor is the lever kernel size: every trunk GEMM already produces hundreds to tens of thousands of output tiles against 80 SMs. **The lever is precision.** TF32 is one line (`torch.backends.cuda.matmul.allow_tf32 = True`) and doubles the peak; bf16 autocast quadruples it. Neither is used here, deliberately — changing the arithmetic mid-experiment would add a second difference between arms. But the finding that matters for this assignment is the 3.98× one: the vocabulary-sized head is not only a parameter and optimizer-state cost, it is an activation-memory and bandwidth cost at every step, and deleting it collects on all four axes.
 
 ## Measured results
 
@@ -161,7 +167,9 @@ Lanes supporting: 0 (none). C1 requires the D−E chimera gap to exceed noise in
 | stem | 4448bp | 934bp | 357bp | no |
 | web | 5103bp | 4084bp | 89bp | no |
 
-Budget for this scale: **45M tokens** against **135.3M parameters** = **0.33 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **60× undertrained**.
+Budget for this scale: **45M tokens** against arm A's **135.3M total parameters** = **0.33 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **60× undertrained**.
+
+(The rung is named for its **110.1M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 0.41 tokens/parameter; the two figures are not interchangeable.)
 
 > **This scale does not support C1, and it is excluded from the conclusion rather than argued around.** The gap is present but *uniform* across confidence bands, which is precisely the pre-registered refutation: a uniform gain means the autoregressive head is a better local byte model, not a disambiguator.
 >
@@ -183,7 +191,9 @@ Lanes supporting: 5 (agentic, code, indic, reason, stem). C1 requires the D−E 
 | stem | 1701bp | -6bp | 357bp | yes |
 | web | 2478bp | 2305bp | 89bp | no |
 
-Budget for this scale: **40M tokens** against **20.0M parameters** = **2.00 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **10× undertrained**.
+Budget for this scale: **40M tokens** against arm A's **20.0M total parameters** = **2.00 tokens/parameter**, against a Chinchilla-optimal ~20 — i.e. **10× undertrained**.
+
+(The rung is named for its **11.6M trunk** — the non-vocabulary budget, which is the only one identical across arms. The ratio above uses arm A's *total*, because that is the denominator Chinchilla's ~20 is stated on and the one round 1 quoted. On the trunk the same run is 3.45 tokens/parameter; the two figures are not interchangeable.)
 
 
 ## How to run

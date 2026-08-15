@@ -58,7 +58,10 @@ def derive(job, model, batch):
     V, P, C = model.vocab_size, spec.POS_DIM, spec.BYTE_CLASSES
     n_params = _params(model, job.get("arm", "A"))
     flops = 6 * n_params * tps
-    mfu = 100 * flops / (spec.A10G_PEAK_TFLOPS_BF16 * 1e12)
+    prec = spec.TRAINING_PRECISION
+    mfu = 100 * flops / (spec.A10G_PEAK_TFLOPS[prec] * 1e12)
+    mfu_all = {k: round(100 * flops / (v * 1e12), 2)
+               for k, v in spec.A10G_PEAK_TFLOPS.items()}
 
     tok_per_step = batch * model.seq_len
     steps_s = tps / tok_per_step
@@ -67,7 +70,8 @@ def derive(job, model, batch):
     # forward write + softmax read + gradient write, i.e. 3 passes over the tensor.
     floor_gbs = 3 * vocab_logits * steps_s / 1e9
     return dict(
-        tok_s=tps, mfu_pct=round(mfu, 2),
+        tok_s=tps, mfu_pct=round(mfu, 2), precision=prec,
+        tflop_s=round(flops / 1e12, 2), mfu_pct_by_precision=mfu_all,
         steps_per_s=round(steps_s, 2),
         vocab_logits_gb=round(vocab_logits / 2 ** 30, 3),
         grid_logits_gb=round(grid_logits / 2 ** 30, 3),

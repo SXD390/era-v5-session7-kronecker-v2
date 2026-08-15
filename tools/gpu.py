@@ -424,13 +424,23 @@ def cmd_status(args):
 
 
 def cmd_collect(args):
+    """Pull one run's artifacts. --prefix keeps rounds apart.
+
+    Round 1's four shards and round 2's single box both live under artifacts/. A bare
+    sync pulls 4.8 GB of round-1 checkpoints that are already on disk, and drops
+    small_/large_ checkpoints into the same tree as r1_/r2_ ones -- which the analyzer
+    would then happily adjudicate together, producing one file containing two rounds'
+    verdicts with nothing saying so.
+    """
     b = bucket_name()
-    dest = os.path.join(spec.OUTPUT, "gpu")
+    pre = (args.prefix or "").strip("/")
+    dest = os.path.join(spec.OUTPUT, f"gpu_{pre}" if pre else "gpu")
+    src = f"s3://{b}/artifacts/{pre}" if pre else f"s3://{b}/artifacts"
     os.makedirs(dest, exist_ok=True)
-    subprocess.run(["aws", "s3", "sync", f"s3://{b}/artifacts", dest,
+    subprocess.run(["aws", "s3", "sync", src, dest,
                     "--profile", spec.AWS_PROFILE, "--region", spec.AWS_REGION],
                    check=True)
-    print(f"collected -> {dest}")
+    print(f"collected {src} -> {dest}")
 
 
 def cmd_terminate(args):
@@ -479,7 +489,10 @@ def cmd_terminate(args):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("preflight", "bundle", "status", "collect"):
+    sub.add_parser("collect").add_argument(
+        "--prefix", default=None,
+        help="artifacts/<prefix> only, e.g. r2 -- keeps rounds separate")
+    for name in ("preflight", "bundle", "status"):
         sub.add_parser(name)
     p = sub.add_parser("terminate")
     p.add_argument("--force", action="store_true",

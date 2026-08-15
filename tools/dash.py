@@ -26,8 +26,23 @@ from kron import spec  # noqa: E402
 
 PORT = int(os.environ.get("DASH_PORT", "8088"))
 AGENT_PORT = 8777
+# The box is wherever the hunt found capacity, which is not necessarily spec.AWS_REGION.
+# Round 1 hardcoded us-east-1 and would silently discover nothing.
+REGION = os.environ.get("DASH_REGION", spec.AWS_REGION)
 TAG = "era-v5-s7-kron"
-HOURLY_PER_BOX = float(os.environ.get("HOURLY_PER_BOX", "1.006"))  # g5.xlarge on-demand
+# Read from the hunt result, which records what was ACTUALLY paid, rather than a
+# default left over from round 1's g5.xlarge. A stale rate here makes the spend KPI
+# quietly wrong -- it understated a $2.872/hr g5.12xlarge spot box by 2.85x.
+def _hourly():
+    env = os.environ.get("HOURLY_PER_BOX")
+    if env:
+        return float(env)
+    try:
+        r = json.load(open(os.path.join(spec.OUTPUT, "hunt_result.json")))
+        return float(r["option"]["price"])
+    except Exception:
+        return 1.006
+HOURLY_PER_BOX = _hourly()
 REFRESH = 5
 
 _state = {"boxes": [], "instances": [], "ts": 0, "err": None}
@@ -40,7 +55,7 @@ def discover():
             ["aws", "ec2", "describe-instances",
              "--filters", f"Name=tag:Name,Values={TAG}",
              "Name=instance-state-name,Values=running",
-             "--profile", spec.AWS_PROFILE, "--region", spec.AWS_REGION,
+             "--profile", spec.AWS_PROFILE, "--region", REGION,
              "--query", "Reservations[].Instances[].[InstanceId,PublicIpAddress,LaunchTime]",
              "--output", "json"], capture_output=True, text=True, timeout=25)
         rows = json.loads(out.stdout or "[]")
@@ -149,8 +164,9 @@ async function tick(){
   $('kpis').innerHTML=[
    ['boxes live',`${live.length}/${B.length}`],
    ['aggregate',`${(tps/1000).toFixed(1)}k tok/s`],
-   ['mean gpu',`${f(gpu.reduce((a,g)=>a+(g.util_pct||0),0)/(gpu.length||1))}%`],
+   ['gpu resident',`${f(gpu.reduce((a,g)=>a+(g.util_pct||0),0)/(gpu.length||1))}%`],
    ['hottest',`${f(Math.max(0,...gpu.map(g=>g.temp_c||0)))}°C`],
+   ['vram reserved',`${(gpu.reduce((a,g)=>a+(g.mem_used_mb||0),0)/1024).toFixed(1)} / ${(gpu.reduce((a,g)=>a+(g.mem_total_mb||0),0)/1024).toFixed(0)} GB`],
    ['jobs done',`${done}/${tot}`],
    ['elapsed',`${f(el,2)} h`],
    ['spend',`$${f(el*d.hourly*B.length,2)}`],
@@ -169,12 +185,17 @@ async function tick(){
     const tt=b.minutes_to_selfterminate;
     return `<div class="box"><div class="bh"><b>shard ${b.shard}</b>
      <span class="${tt<20?'bad':tt<40?'warn':'muted'}">${tt}m left</span></div>
-     <div class="row"><span class="muted">${g.name||'gpu'}</span>
-       <span>${f(g.util_pct)}% · ${f(g.temp_c)}°C · ${f(g.power_w)}W</span></div>
-     <div class="meter"><i style="width:${f(g.util_pct)}%"></i></div>
-     <div class="row"><span class="muted">memory</span>
-       <span>${f(g.mem_used_mb/1024,1)}/${f(g.mem_total_mb/1024,1)} GB</span></div>
-     <div class="meter"><i style="width:${mem}%;background:var(--dim)"></i></div>
+     ${(b.gpus||[]).map((x,i)=>{
+       const mp = x.mem_total_mb ? 100*x.mem_used_mb/x.mem_total_mb : 0;
+       const who = x.job ? x.job : (x.util_pct>5 ? '—' : 'idle');
+       return `<div class="row"><span class="muted">gpu${i} <b>${who}</b></span>
+       <span>${f(x.util_pct)}% · ${f(x.temp_c)}°C · ${f(x.power_w)}W</span></div>
+     <div class="meter"><i style="width:${f(x.util_pct)}%"></i></div>
+     <div class="row"><span class="muted" title="nvidia-smi memory.used is PyTorch's
+       reserved pool, not live tensors">reserved</span>
+       <span>${f(x.mem_used_mb/1024,1)} / ${f(x.mem_total_mb/1024,1)} GB
+       (${f(mp)}%)</span></div>
+     <div class="meter"><i style="width:${mp}%;background:var(--dim)"></i></div>`;}).join('')}
      ${act?`<div class="job"><div class="n"><b>${act.job}</b>
        <span>${f(act.pct,1)}%</span></div>
        <div class="row"><span class="muted">loss ${f(act.loss,4)}</span>

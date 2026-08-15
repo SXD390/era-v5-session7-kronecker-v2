@@ -19,8 +19,20 @@ OUT = spec.OUTPUT
 
 
 def load(name):
+    """Find an artifact in output/, else anywhere in a collected GPU bundle.
+
+    Per-arm run records never sit in output/ after a remote run -- `gpu.py collect` drops
+    them under output/gpu*/<shard>/output/. Looking only in output/ makes a number that
+    exists on disk read as missing, which under D31 now raises rather than rendering a
+    zero. Deterministic order so two shards holding the same arm cannot make the README
+    depend on directory listing order.
+    """
     p = os.path.join(OUT, name)
-    return json.load(open(p)) if os.path.exists(p) else None
+    if os.path.exists(p):
+        return json.load(open(p))
+    for cand in sorted(glob.glob(os.path.join(OUT, "gpu*", "**", name), recursive=True)):
+        return json.load(open(cand))
+    return None
 
 
 def gap(what):
@@ -218,13 +230,36 @@ def main():
               f"{dv.get('bandwidth_floor_pct_of_peak', 0):.1f}% of peak |")
         mfus = [r["derived"].get("mfu_pct", 0) for r in tel["rows"]]
         bws = [r["derived"].get("bandwidth_floor_pct_of_peak", 0) for r in tel["rows"]]
+        # Telemetry written before the precision fix stores only mfu_pct, computed
+        # against the bf16 peak. Reconstruct achieved TFLOP/s from it exactly -- the
+        # throughput was never wrong, only the denominator -- so an old artifact
+        # re-renders with the corrected number instead of failing or showing a zero.
+        prec = tel["rows"][0]["derived"].get("precision", spec.TRAINING_PRECISION)
+        peak = spec.A10G_PEAK_TFLOPS[prec]
+        tfs = [r["derived"].get("tflop_s",
+                                r["derived"].get("mfu_pct", 0) / 100
+                                * spec.A10G_PEAK_TFLOPS_BF16)
+               for r in tel["rows"]]
+        alt = {k: [round(100 * t / v, 1) for t in tfs]
+               for k, v in spec.A10G_PEAK_TFLOPS.items()}
+        mfus = alt[prec]
         A(f"\n`nvidia-smi`'s `utilization.gpu` sits at 96–98%, which reads like a "
           f"saturated device. It is not: it reports the **fraction of sample time with at "
-          f"least one kernel resident**, not the fraction of math units in use. MFU is "
-          f"**{min(mfus):.1f}–{max(mfus):.1f}%** and logits traffic accounts for only "
-          f"**{min(bws):.1f}–{max(bws):.1f}%** of peak bandwidth. Busy essentially all "
-          "the time, saturating neither compute nor memory — the signature of many small "
-          "latency-bound kernels, which is what `d_model=256` gives you.\n")
+          f"least one kernel resident**, not the fraction of math units in use.\n")
+        A(f"\nMFU is **{min(mfus):.1f}–{max(mfus):.1f}%** — quoted against the "
+          f"**{prec}** peak of {peak:.1f} TFLOP/s, because that is the precision these "
+          f"runs actually use. `train_kron` has no `autocast` and PyTorch leaves "
+          f"`matmul.allow_tf32` off by default, so no tensor core is engaged at all. "
+          f"Against the bf16 tensor-core peak the same throughput reads "
+          f"**{min(alt['bf16']):.1f}–{max(alt['bf16']):.1f}%**, which is the number to "
+          f"quote only if the point being made is *how much is left on the table by not "
+          f"using tensor cores* — roughly 4×. Logits traffic accounts for "
+          f"**{min(bws):.1f}–{max(bws):.1f}%** of peak bandwidth.\n")
+        A("\nSo the device is compute-bound and about half saturated in the precision "
+          "it is running, not starved on kernel size: every GEMM in the trunk produces "
+          "256–32,768 output tiles against 80 SMs, and every arithmetic intensity sits "
+          "above the fp32 machine balance of 52 FLOP/byte. The headroom is precision, "
+          "not batch size — `B*T = 16,384` rows already fills the machine.\n")
         A("> **Two honest caveats.** The bandwidth number is a *floor*: it counts only "
           "logits traffic and ignores weights, activations and optimizer state, so real "
           "traffic is higher. And `utilization.memory` is a duty cycle, not a fraction of "
@@ -233,8 +268,14 @@ def main():
           "bandwidth-limited requires a profiler measuring achieved GB/s, which was not "
           "run.\n")
         A("\nThe practical consequence is that a bigger batch is **not** the free win it "
-          "looks like here, because logits traffic scales linearly with batch. The lever "
-          "is fewer and larger kernels. But the finding that matters for this assignment "
+          "looks like here — `B*T` already fills the SM array, so widening it buys ~5%, "
+          "and logits traffic scales linearly with it. Nor is the lever kernel size: "
+          "every trunk GEMM already produces hundreds to tens of thousands of output "
+          "tiles against 80 SMs. **The lever is precision.** TF32 is one line "
+          "(`torch.backends.cuda.matmul.allow_tf32 = True`) and doubles the peak; bf16 "
+          "autocast quadruples it. Neither is used here, deliberately — changing the "
+          "arithmetic mid-experiment would add a second difference between arms. But the "
+          "finding that matters for this assignment "
           f"is the {V/(P*C):.2f}× one: the vocabulary-sized head is not only a parameter "
           "and optimizer-state cost, it is an activation-memory and bandwidth cost at "
           "every step, and deleting it collects on all four axes.\n")
@@ -258,13 +299,39 @@ def main():
                     for l in lanes) + " |")
         # Token budget per parameter, which is what decides whether these runs are even
         # in a regime where the test can work. Computed, not asserted.
-        budgets = {}
-        for scale, ms, toks in (("small", spec.LOCAL_MODEL, spec.LOCAL_MAIN.tokens),
-                                ("large", spec.GPU_MODEL, 45_000_000)):
-            d, Vv, Lg = ms.d_model, ms.vocab_size, ms.n_layer
-            h = max(64, int(round(8 * d / 3 / 64)) * 64)
-            n = Lg * (4 * d * d + 3 * d * h) + 2 * d * Vv
-            budgets[scale] = (toks, n, toks / n)
+        # Read the budget off the arm-A run record for each stage rather than
+        # recomputing it from a hardcoded (scale, ModelSpec, tokens) triple. Two reasons,
+        # both D31: the triple was keyed on round 1's stage names, so round 2's r1/r2
+        # fell through `budgets.get(scale, (0, 1, 0))` and rendered a confident
+        # "0.00 tokens/parameter, inf x undertrained"; and the parameter count was a
+        # hand-rolled formula duplicating what the model actually builds. The run record
+        # knows how many tokens it saw and how many parameters it had. A stage with no
+        # record raises instead of defaulting.
+        STAGE_SPEC = {"small": spec.LOCAL_MODEL, "large": spec.GPU_MODEL,
+                      "r1": spec.LOCAL_MODEL, "r2": spec.R2_MODEL}
+
+        def budget_for(scale):
+            rec = load(f"{scale}_A.json")
+            if not rec:
+                raise KeyError(
+                    f"no run record {scale}_A.json; refusing to render a token budget "
+                    f"for a stage whose arm A was never trained")
+            runs = rec["runs"] if isinstance(rec, dict) and "runs" in rec else [rec]
+            r = runs[0]
+            ms = STAGE_SPEC.get(scale)
+            if ms is None:
+                raise KeyError(f"unknown stage {scale!r}: no ModelSpec to size it against")
+            # Denominator is arm A's MEASURED total parameters, not the trunk and not a
+            # formula. Three reasons: it is what round 1 quoted, so 0.33 and 2.00 stay
+            # comparable; Chinchilla's ~20 is stated on total parameters; and the
+            # question this ratio answers is whether the ORACLE is trained enough, which
+            # is a question about arm A specifically. The trunk is reported beside it
+            # because that is the budget shared across arms and the one the rungs are
+            # named for -- but the two must never be swapped for each other. This is the
+            # fifth denominator slip in this course; see D14, D17, D25.
+            toks = r["tokens"]
+            total = r["params_total"]
+            return toks, total, toks / total, ms.trunk_params
 
         for scale, v in sorted(ana.get("c1", {}).items()):
             A(f"\n### C1 at the {scale} scale — "
@@ -278,10 +345,18 @@ def main():
             for lane, dd in sorted(v["per_lane"].items()):
                 A(f"| {lane} | {dd['ambiguous_gap_bp']}bp | {dd['confident_gap_bp']}bp | "
                   f"{dd['threshold_bp']}bp | {'yes' if dd['supports'] else 'no'} |")
-            tk, npar, ratio = budgets.get(scale, (0, 1, 0))
-            A(f"\nBudget for this scale: **{tk/1e6:.0f}M tokens** against "
-              f"**{npar/1e6:.1f}M parameters** = **{ratio:.2f} tokens/parameter**, against "
-              f"a Chinchilla-optimal ~20 — i.e. **{20/max(ratio,1e-9):.0f}× undertrained**.\n")
+            tk, npar, ratio, trunk = budget_for(scale)
+            A(f"\nBudget for this scale: **{tk/1e6:.0f}M tokens** against arm A's "
+              f"**{npar/1e6:.1f}M total parameters** = **{ratio:.2f} tokens/parameter**, "
+              f"against a Chinchilla-optimal ~20 — i.e. "
+              + (f"**{20/ratio:.0f}× undertrained**.\n" if ratio < 20 else
+                 "**at or above** the compute-optimal budget.\n")
+              + f"\n(The rung is named for its **{trunk/1e6:.1f}M trunk** — the "
+                f"non-vocabulary budget, which is the only one identical across arms. "
+                f"The ratio above uses arm A's *total*, because that is the denominator "
+                f"Chinchilla's ~20 is stated on and the one round 1 quoted. "
+                f"On the trunk the same run is {tk/trunk:.2f} tokens/parameter; the two "
+                f"figures are not interchangeable.)\n")
             if not v["c1_supported"]:
                 # diagnostics[scale][ARM][lane][band] -- the arm level is easy to drop,
                 # and dict.get chains fail silently to {} which renders as a confident
