@@ -1,0 +1,30 @@
+{
+  "r1": {
+    "corr_pass": false,
+    "indic_lowest_two": true,
+    "penalties": {
+      "agentic": 97.95867708465592,
+      "code": 22.481506269866,
+      "indic": 5.969668037969934,
+      "longctx": 36.36200836432619,
+      "math": -18.596692823095072,
+      "reason": 42.02524502749457,
+      "stem": 36.54941353145507,
+      "web": 44.25191261250456
+    },
+    "r": 0.2227,
+    "ranked_by_penalty": [
+      "math",
+      "indic",
+      "code",
+      "longctx",
+      "stem",
+      "reason",
+      "web",
+      "agentic"
+    ],
+    "threshold": 0.6,
+    "verdict": "REFUTED",
+    "web_highest_two": true
+  }
+}
