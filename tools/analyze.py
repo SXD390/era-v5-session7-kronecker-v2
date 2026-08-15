@@ -26,7 +26,10 @@ from kron import model as M  # noqa: E402
 from kron.embedding import build_byte_tables  # noqa: E402
 
 sys.path.insert(0, spec.S5_SRC)
+import train as _s5train  # noqa: E402
 from train import LaneData  # noqa: E402
+
+_s5train.PACKED = spec.CORPUS      # must match what training read; see spec.CORPUS
 
 CK = os.path.join(spec.OUTPUT, "ckpt")
 
@@ -67,7 +70,7 @@ def device():
 
 def load(path, tables, dev):
     blob = torch.load(path, map_location=dev, weights_only=False)
-    ms = spec.LOCAL_MODEL if blob["scale"] == "local" else spec.GPU_MODEL
+    ms = spec.SCALES[blob["scale"]]
     m, _ = M.build(spec.ARMS_BY_KEY[blob["arm"]], ms, *tables, dev)
     m.load_state_dict(blob["state"])
     m.eval()

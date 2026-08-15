@@ -21,7 +21,12 @@ from kron import model as M
 from kron.embedding import build_byte_tables, collision_report
 
 sys.path.insert(0, spec.S5_SRC)
+import train as _s5train  # noqa: E402
 from train import LaneData, Mixture, device, grad_global_norm, lr_at  # noqa: E402
+
+# LaneData resolves its files off a module-level constant in Session 5's train.py. Point
+# it at whichever corpus spec resolved; see spec.CORPUS for why this is not opt-in.
+_s5train.PACKED = spec.CORPUS
 
 # An even blend over the eight lanes. The mixture is not the variable under test here --
 # Session 5 already measured mixture effects -- so it is held flat and identical across
@@ -132,6 +137,7 @@ def train_arm(arm, *, model_spec, run_spec, data, tables, dev, seed=1234,
         l0_gap_bp=l0_gap_bp,
         mean_clamped_len=(None if mcl is None else round(mcl, 4)),
         final_loss=round(hist[-1]["loss"], 5),
+        corpus=spec.CORPUS, corpus_tokens=int(sum(len(data.train[l]) for l in data.lanes)),
         bpb={k: round(v["bpb"], 6) for k, v in bpb.items()},
         bpb_detail=bpb, history=hist,
     )
@@ -145,12 +151,12 @@ def main():
     ap.add_argument("--out", default="smoke")
     ap.add_argument("--eval-blocks", type=int, default=24)
     ap.add_argument("--device", default=None)
-    ap.add_argument("--scale", default="local", choices=["local", "gpu"])
+    ap.add_argument("--scale", default="local", choices=list(spec.SCALES))
     ap.add_argument("--batch-size", type=int, default=16)
     args = ap.parse_args()
 
     dev = torch.device(args.device) if args.device else device()
-    ms = spec.LOCAL_MODEL if args.scale == "local" else spec.GPU_MODEL
+    ms = spec.SCALES[args.scale]
     data = LaneData(ms.seq_len)
     bb, lb, tl = build_byte_tables(spec.TOKENIZER, ms.vocab_size, pos_dim=spec.POS_DIM)
     coll = collision_report(bb, lb, tl)

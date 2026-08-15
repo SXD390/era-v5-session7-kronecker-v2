@@ -2,16 +2,19 @@
 
 Run: .venv/bin/python -m pytest tests/ -q
 """
+import json
 import math
 import os
 import sys
 
+import numpy as np
 import pytest
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "src"))
 
+from kron import model as M
 from kron import spec
 from kron.codec import decode_codec, kronecker_codec
 from kron.embedding import build_byte_tables, collision_report, token_strings
@@ -201,3 +204,62 @@ def test_positive_control_gate_passed():
     assert r["gate_pass"] is True
     assert r["h1_chimeras_in_ambiguous"] > r["h2_chimeras_in_ambiguous"]
     assert r["h1_chimeras_in_deterministic"] == 0
+
+
+# ---------------------------------------------------------------- round 2 corpus
+
+def _ledger():
+    p = os.path.join(spec.OUTPUT, "data_ledger.json")
+    if not os.path.exists(p):
+        pytest.skip("data_ledger.json not built")
+    return json.load(open(p))
+
+
+def test_ledger_refuses_repetition():
+    """No lane may exceed one epoch. Repeating documents inflates the control arm's
+    confidence on text it has already seen, and that confidence IS the ambiguity axis."""
+    led = _ledger()
+    worst = max(v["epochs"] for v in led["mixture"].values())
+    assert worst <= led["max_epochs"], f"worst lane at {worst} epochs"
+    assert led["verdict"] == "PASS"
+
+
+def test_ledger_found_no_contaminating_shard():
+    """A Session 6 shard that Session 5 also consumed would re-import that lane's eval
+    documents into train, because Session 5's eval split is the tail of its own stream."""
+    assert _ledger()["contaminating"] == []
+
+
+def test_v2_corpus_preserves_session5_prefix():
+    """The extension appends; it must never rewrite what Session 5 packed. A changed
+    prefix would silently move every cross-session bits/byte number."""
+    if spec.CORPUS == spec.PACKED:
+        pytest.skip("v2 corpus not built")
+    idx = json.load(open(spec.CORPUS_INDEX))
+    for lane in idx["lanes"]:
+        ref = np.fromfile(os.path.join(spec.PACKED, f"{lane}.train.bin"),
+                          dtype=np.uint16, count=4096)
+        new = np.fromfile(os.path.join(spec.CORPUS, f"{lane}.train.bin"),
+                          dtype=np.uint16, count=4096)
+        assert np.array_equal(ref, new), f"{lane}: Session 5 prefix was rewritten"
+
+
+def test_v2_corpus_matches_the_ledger_allocation():
+    """Token counts come from the ledger, never from a constant in the packer (D19)."""
+    if spec.CORPUS == spec.PACKED:
+        pytest.skip("v2 corpus not built")
+    led, idx = _ledger(), json.load(open(spec.CORPUS_INDEX))
+    for lane, m in led["mixture"].items():
+        on_disk = os.path.getsize(os.path.join(spec.CORPUS, f"{lane}.train.bin")) // 2
+        assert on_disk == m["tokens"], f"{lane}: {on_disk:,} on disk, {m['tokens']:,} planned"
+
+
+def test_r2_rung_is_the_size_the_plan_claims():
+    """Sizing is by TRUNK parameters. If R2_MODEL drifts, the tokens/param headline in
+    the plan and the README silently becomes wrong."""
+    bb, lb, tl = build_byte_tables(spec.TOKENIZER, spec.R2_MODEL.vocab_size, spec.POS_DIM)
+    m, _ = M.build(spec.ARMS_BY_KEY["A"], spec.R2_MODEL, bb, lb, tl, torch.device("cpu"))
+    voc = sum(p.numel() for n, p in m.named_parameters()
+              if "tok_emb" in n or n.startswith("head."))
+    trunk = sum(p.numel() for p in m.parameters()) - voc
+    assert abs(trunk - 30_000_000) < 250_000, f"R2 trunk is {trunk:,}, plan says 30.0M"

@@ -33,6 +33,16 @@ TOKENIZER = os.path.join(S5, "data", "tokenizer", "tokenizer.json")
 PACKED = os.path.join(S5, "data", "packed")
 PACKED_INDEX = os.path.join(PACKED, "index.json")
 
+# Round 2 trains on the extended corpus (Session 5's stream + Session 6's ingest, built by
+# tools/pack_v2.py against output/data_ledger.json). Prefer it when present rather than
+# requiring an env var: the dangerous mistake is silently training round 2 on round 1's
+# 348M tokens, and a forgotten flag is exactly how that happens. Every run records the
+# resolved path and the index hash so the choice is visible in the artifact, not implied.
+PACKED_V2 = os.path.join(ASSIGNMENT, "data_v2", "packed")
+CORPUS = os.environ.get("KRON_CORPUS") or (
+    PACKED_V2 if os.path.isdir(PACKED_V2) else PACKED)
+CORPUS_INDEX = os.path.join(CORPUS, "index.json")
+
 OUTPUT = os.path.join(ASSIGNMENT, "output")
 
 # ---------------------------------------------------------------- codec
@@ -134,5 +144,11 @@ class ModelSpec:
     vocab_size: int = 32_768
 
 LOCAL_MODEL = ModelSpec(n_layer=4, n_head=4, d_model=256, seq_len=512)
+# Round 2's second rung. seq_len stays 512 so the ONLY difference from LOCAL_MODEL is
+# parameter count -- round 1 moved scale and token budget together and could attribute
+# its result to neither. Trunk (non-vocabulary) parameters: 11.6M -> 30.0M.
+R2_MODEL = ModelSpec(n_layer=8, n_head=8, d_model=416, seq_len=512)
 # Deliberately matched to the ~121M scale at which the instructor reports being stuck.
 GPU_MODEL = ModelSpec(n_layer=12, n_head=12, d_model=768, seq_len=1024)
+
+SCALES = {"local": LOCAL_MODEL, "mid": R2_MODEL, "gpu": GPU_MODEL}

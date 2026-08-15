@@ -5,3 +5,4 @@ __pycache__/
 output/gpu/
 output/ckpt/
 *.pt
+data_v2/

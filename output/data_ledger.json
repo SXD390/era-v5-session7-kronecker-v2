@@ -1,0 +1,423 @@
+{
+  "allocated": 600000000,
+  "base_shares": {
+    "agentic": 0.0967741935483871,
+    "code": 0.12903225806451613,
+    "indic": 0.1935483870967742,
+    "longctx": 0.0967741935483871,
+    "math": 0.0967741935483871,
+    "reason": 0.0967741935483871,
+    "stem": 0.0967741935483871,
+    "web": 0.1935483870967742
+  },
+  "ceiling": {
+    "reachable": true,
+    "tokens": 1200000000,
+    "trunk_params": 60000000
+  },
+  "combined_supply": {
+    "agentic": 32635936,
+    "code": 159395386,
+    "indic": 309094556,
+    "longctx": 138721848,
+    "math": 30673782,
+    "reason": 200730647,
+    "stem": 156946175,
+    "web": 586466318
+  },
+  "contaminating": [],
+  "feasible": true,
+  "manifest_disagreements": {},
+  "max_epochs": 1.0,
+  "mixture": {
+    "agentic": {
+      "epochs": 1.0,
+      "share_bp": 544,
+      "supply": 32635936,
+      "tokens": 32635936
+    },
+    "code": {
+      "epochs": 0.5387,
+      "share_bp": 1431,
+      "supply": 159395386,
+      "tokens": 85870445
+    },
+    "indic": {
+      "epochs": 0.4167,
+      "share_bp": 2147,
+      "supply": 309094556,
+      "tokens": 128805668
+    },
+    "longctx": {
+      "epochs": 0.4643,
+      "share_bp": 1073,
+      "supply": 138721848,
+      "tokens": 64402834
+    },
+    "math": {
+      "epochs": 1.0,
+      "share_bp": 511,
+      "supply": 30673782,
+      "tokens": 30673782
+    },
+    "reason": {
+      "epochs": 0.3208,
+      "share_bp": 1073,
+      "supply": 200730647,
+      "tokens": 64402834
+    },
+    "stem": {
+      "epochs": 0.4103,
+      "share_bp": 1073,
+      "supply": 156946175,
+      "tokens": 64402834
+    },
+    "web": {
+      "epochs": 0.2196,
+      "share_bp": 2147,
+      "supply": 586466318,
+      "tokens": 128805668
+    }
+  },
+  "rungs": [
+    {
+      "d_model": 256,
+      "n_head": 4,
+      "n_layer": 4,
+      "name": "R1",
+      "trunk_params": 11600000
+    },
+    {
+      "d_model": 416,
+      "n_head": 8,
+      "n_layer": 8,
+      "name": "R2",
+      "trunk_params": 30000000
+    }
+  ],
+  "s5_consumption": {
+    "agentic": {
+      "attributed_docs": 3584,
+      "docs_per_source": {
+        "swezero-12m-000.parquet": 3584,
+        "toucan-kimi-000.parquet": 0
+      },
+      "recorded_docs": 3584,
+      "sources_in_order": [
+        "swezero-12m-000.parquet",
+        "toucan-kimi-000.parquet"
+      ]
+    },
+    "code": {
+      "attributed_docs": 13824,
+      "docs_per_source": {
+        "stack-smol-xl-c.json": 10000,
+        "stack-smol-xl-javascript.json": 3824,
+        "stack-smol-xl-python.json": 0
+      },
+      "recorded_docs": 13824,
+      "sources_in_order": [
+        "stack-smol-xl-c.json",
+        "stack-smol-xl-javascript.json",
+        "stack-smol-xl-python.json"
+      ]
+    },
+    "indic": {
+      "attributed_docs": 40960,
+      "docs_per_source": {
+        "sangraha-verified-kan-0.parquet": 0,
+        "sangraha-verified-mar-0.parquet": 40960
+      },
+      "recorded_docs": 40960,
+      "sources_in_order": [
+        "sangraha-verified-mar-0.parquet",
+        "sangraha-verified-kan-0.parquet"
+      ]
+    },
+    "longctx": {
+      "attributed_docs": 512,
+      "docs_per_source": {
+        "pg19-000.parquet": 512
+      },
+      "recorded_docs": 512,
+      "sources_in_order": [
+        "pg19-000.parquet"
+      ]
+    },
+    "math": {
+      "attributed_docs": 1530,
+      "docs_per_source": {
+        "proofpile2-openwebmath-0000.jsonl.zst": 1530
+      },
+      "recorded_docs": 14848,
+      "sources_in_order": [
+        "proofpile2-openwebmath-0000.jsonl.zst"
+      ]
+    },
+    "reason": {
+      "attributed_docs": 4608,
+      "docs_per_source": {
+        "openmathreasoning-cot-0.parquet": 4608,
+        "openr1-math-0.parquet": 0
+      },
+      "recorded_docs": 4608,
+      "sources_in_order": [
+        "openmathreasoning-cot-0.parquet",
+        "openr1-math-0.parquet"
+      ]
+    },
+    "stem": {
+      "attributed_docs": 272,
+      "docs_per_source": {
+        "proofpile2-arxiv-000.jsonl.zst": 272
+      },
+      "recorded_docs": 2048,
+      "sources_in_order": [
+        "proofpile2-arxiv-000.jsonl.zst"
+      ]
+    },
+    "web": {
+      "attributed_docs": 56320,
+      "docs_per_source": {
+        "fineweb-edu-013.parquet": 56320
+      },
+      "recorded_docs": 56320,
+      "sources_in_order": [
+        "fineweb-edu-013.parquet"
+      ]
+    }
+  },
+  "shard_overlap": [
+    {
+      "contaminating": false,
+      "lane": "code",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "stack-smol-xl-go"
+    },
+    {
+      "contaminating": false,
+      "lane": "code",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "stack-smol-xl-java"
+    },
+    {
+      "contaminating": false,
+      "lane": "code",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "stack-smol-xl-rust"
+    },
+    {
+      "contaminating": false,
+      "lane": "code",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "stack-smol-xl-typescript"
+    },
+    {
+      "contaminating": false,
+      "lane": "indic",
+      "s5_consumed_docs": 0,
+      "s5_has_file": true,
+      "s6_source": "sangraha-verified-kan-0"
+    },
+    {
+      "contaminating": false,
+      "lane": "longctx",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "gutenberg-en-clean-0"
+    },
+    {
+      "contaminating": false,
+      "lane": "reason",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "openmathreasoning-cot-1"
+    },
+    {
+      "contaminating": false,
+      "lane": "stem",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "pes2o-v3-0000-s2ag"
+    },
+    {
+      "contaminating": false,
+      "lane": "stem",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "pes2o-v3-0034-s2orc"
+    },
+    {
+      "contaminating": false,
+      "lane": "web",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "fineweb-edu-011"
+    },
+    {
+      "contaminating": false,
+      "lane": "web",
+      "s5_consumed_docs": 0,
+      "s5_has_file": false,
+      "s6_source": "fineweb-edu-012"
+    }
+  ],
+  "supply_s5": {
+    "agentic": {
+      "docs": 3584,
+      "eval_bytes": 6039484,
+      "eval_tokens": 2000000,
+      "masked": true,
+      "train_tokens": 32635936
+    },
+    "code": {
+      "docs": 13824,
+      "eval_bytes": 4862283,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 40514702
+    },
+    "indic": {
+      "docs": 40960,
+      "eval_bytes": 7519149,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 60269165
+    },
+    "longctx": {
+      "docs": 512,
+      "eval_bytes": 7615955,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 53965932
+    },
+    "math": {
+      "docs": 14848,
+      "eval_bytes": 7289375,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 30673782
+    },
+    "reason": {
+      "docs": 4608,
+      "eval_bytes": 5968192,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 33060941
+    },
+    "stem": {
+      "docs": 2048,
+      "eval_bytes": 6321752,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 36825950
+    },
+    "web": {
+      "docs": 56320,
+      "eval_bytes": 8815804,
+      "eval_tokens": 2000000,
+      "masked": false,
+      "train_tokens": 60470311
+    }
+  },
+  "supply_s6": {
+    "code": {
+      "docs": 37564,
+      "sources": {
+        "stack-smol-xl-go": {
+          "bytes": 102759049,
+          "docs": 9633,
+          "tokens": 33434453
+        },
+        "stack-smol-xl-java": {
+          "bytes": 66935077,
+          "docs": 9614,
+          "tokens": 18328196
+        },
+        "stack-smol-xl-rust": {
+          "bytes": 148131553,
+          "docs": 9475,
+          "tokens": 44385562
+        },
+        "stack-smol-xl-typescript": {
+          "bytes": 76542351,
+          "docs": 8842,
+          "tokens": 22732473
+        }
+      },
+      "train_tokens": 118880684
+    },
+    "indic": {
+      "docs": 60604,
+      "sources": {
+        "sangraha-verified-kan-0": {
+          "bytes": 342851564,
+          "docs": 60604,
+          "tokens": 248825391
+        }
+      },
+      "train_tokens": 248825391
+    },
+    "longctx": {
+      "docs": 971,
+      "sources": {
+        "gutenberg-en-clean-0": {
+          "bytes": 344302327,
+          "docs": 971,
+          "tokens": 84755916
+        }
+      },
+      "train_tokens": 84755916
+    },
+    "reason": {
+      "docs": 22230,
+      "sources": {
+        "openmathreasoning-cot-1": {
+          "bytes": 514316474,
+          "docs": 22230,
+          "tokens": 167669706
+        }
+      },
+      "train_tokens": 167669706
+    },
+    "stem": {
+      "docs": 111439,
+      "sources": {
+        "pes2o-v3-0000-s2ag": {
+          "bytes": 148846462,
+          "docs": 97241,
+          "tokens": 28519204
+        },
+        "pes2o-v3-0034-s2orc": {
+          "bytes": 403754967,
+          "docs": 14198,
+          "tokens": 91601021
+        }
+      },
+      "train_tokens": 120120225
+    },
+    "web": {
+      "docs": 487535,
+      "sources": {
+        "fineweb-edu-011": {
+          "bytes": 1203735579,
+          "docs": 243620,
+          "tokens": 263032669
+        },
+        "fineweb-edu-012": {
+          "bytes": 1203774057,
+          "docs": 243915,
+          "tokens": 262963338
+        }
+      },
+      "train_tokens": 525996007
+    }
+  },
+  "tokens_per_arm": 600000000,
+  "verdict": "PASS",
+  "worst_epochs": 1.0
+}
