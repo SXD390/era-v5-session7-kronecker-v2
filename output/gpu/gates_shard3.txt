@@ -1,0 +1,9 @@
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[1] devices visible: 1
+    0: NVIDIA A10G
+[2-4] A   params= 135,285,504 face= 50,331,648  bf16=PASS  L0 obs=  10.552 exp=  10.397 gap=149bp PASS     16483 tok/s
+[2-4] D   params=  97,659,648 face= 12,607,488  bf16=PASS  L0 obs=  40.236 exp=  39.175 gap=271bp PASS     18089 tok/s
+[2-4] E   params=  91,510,016 face=  6,457,856  bf16=PASS  L0 obs=  39.213 exp=  39.175 gap=10bp PASS     17483 tok/s
+[2-4] F   params=  96,070,912 face= 11,018,752  bf16=PASS  L0 obs=11661.021 exp=     nan gap=Nonebp n/a      17884 tok/s
+ALL GATES PASS

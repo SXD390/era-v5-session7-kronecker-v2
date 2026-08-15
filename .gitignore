@@ -1,9 +1,13 @@
 .venv/
 __pycache__/
 *.pyc
-# Regenerable / bulky. Artifacts are also retained in S3 (Glacier IR).
-output/gpu*/
-output/ckpt/
-*.pt
-data_v2/
 .DS_Store
+
+# Checkpoints only. The collected JSON artifacts ARE tracked -- they are what the
+# README, the webapp and the report are generated from, so the repo regenerates its
+# own deliverables. Weights are 2.2 GB and live in S3 (Glacier IR).
+*.pt
+output/ckpt/
+
+# The 600M-token corpus. Rebuilt by tools/pack_v2.py from the ledger.
+data_v2/

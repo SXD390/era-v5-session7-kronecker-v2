@@ -1,0 +1,90 @@
+/opt/pytorch/bin/python /work/Session_7/assignment/src/kron/train_kron.py --arms A --scale local --device cuda --tokens 20000000 --seeds 1234,5678,9012 --batch-size 32 --eval-blocks 24 --out noise_A
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+device=cuda  lanes=['web', 'code', 'math', 'stem', 'reason', 'longctx', 'indic', 'agentic']
+collision gate: 43 tokens (13bp), 8140bp degenerate
+  [As1234]     0/1220 tok=  0.02M loss=  10.4390 gn=  3.011    10109 tok/s
+  [As1234]    50/1220 tok=  0.84M loss=   6.7451 gn=  0.308    96934 tok/s
+  [As1234]   100/1220 tok=  1.65M loss=   6.1988 gn=  0.159   105919 tok/s
+  [As1234]   150/1220 tok=  2.47M loss=   5.8146 gn=  0.222   109261 tok/s
+  [As1234]   200/1220 tok=  3.29M loss=   5.5390 gn=  0.173   111038 tok/s
+  [As1234]   250/1220 tok=  4.11M loss=   5.2575 gn=  0.203   112135 tok/s
+  [As1234]   300/1220 tok=  4.93M loss=   5.1257 gn=  0.211   112875 tok/s
+  [As1234]   350/1220 tok=  5.75M loss=   5.1399 gn=  0.240   113409 tok/s
+  [As1234]   400/1220 tok=  6.57M loss=   5.2370 gn=  0.170   113812 tok/s
+  [As1234]   450/1220 tok=  7.39M loss=   4.8503 gn=  0.188   114129 tok/s
+  [As1234]   500/1220 tok=  8.21M loss=   4.8063 gn=  0.191   114384 tok/s
+  [As1234]   550/1220 tok=  9.03M loss=   4.6504 gn=  0.195   114593 tok/s
+  [As1234]   600/1220 tok=  9.85M loss=   4.5096 gn=  0.181   114765 tok/s
+  [As1234]   650/1220 tok= 10.67M loss=   4.6207 gn=  0.191   114912 tok/s
+  [As1234]   700/1220 tok= 11.49M loss=   4.3963 gn=  0.194   115036 tok/s
+  [As1234]   750/1220 tok= 12.30M loss=   4.0308 gn=  0.242   115142 tok/s
+  [As1234]   800/1220 tok= 13.12M loss=   4.5179 gn=  0.212   115235 tok/s
+  [As1234]   850/1220 tok= 13.94M loss=   4.3881 gn=  0.209   115320 tok/s
+  [As1234]   900/1220 tok= 14.76M loss=   4.3099 gn=  0.261   115396 tok/s
+  [As1234]   950/1220 tok= 15.58M loss=   4.4056 gn=  0.194   115462 tok/s
+  [As1234]  1000/1220 tok= 16.40M loss=   4.4917 gn=  0.211   115523 tok/s
+  [As1234]  1050/1220 tok= 17.22M loss=   4.4404 gn=  0.239   115575 tok/s
+  [As1234]  1100/1220 tok= 18.04M loss=   4.3262 gn=  0.246   115623 tok/s
+  [As1234]  1150/1220 tok= 18.86M loss=   4.3966 gn=  0.184   115669 tok/s
+  [As1234]  1200/1220 tok= 19.68M loss=   4.2746 gn=  0.224   115711 tok/s
+  [As1234]  1219/1220 tok= 19.99M loss=   4.1737 gn=  0.226   115723 tok/s
+  -> A L0 obs 10.43896 vs exp 10.39721 (gap 40bp) E[L]=None
+     bpb={'web': 1.838224, 'code': 2.41696, 'math': 1.179277, 'stem': 1.856614, 'reason': 1.565688, 'longctx': 1.829196, 'indic': 1.002124, 'agentic': 1.565667}
+  [As5678]     0/1220 tok=  0.02M loss=  10.4476 gn=  2.477    83544 tok/s
+  [As5678]    50/1220 tok=  0.84M loss=   6.3200 gn=  0.337   115950 tok/s
+  [As5678]   100/1220 tok=  1.65M loss=   5.9560 gn=  0.279   116484 tok/s
+  [As5678]   150/1220 tok=  2.47M loss=   6.0585 gn=  0.195   116576 tok/s
+  [As5678]   200/1220 tok=  3.29M loss=   5.4464 gn=  0.205   116621 tok/s
+  [As5678]   250/1220 tok=  4.11M loss=   5.1294 gn=  0.189   116663 tok/s
+  [As5678]   300/1220 tok=  4.93M loss=   5.1364 gn=  0.249   116695 tok/s
+  [As5678]   350/1220 tok=  5.75M loss=   4.8570 gn=  0.174   116698 tok/s
+  [As5678]   400/1220 tok=  6.57M loss=   5.1267 gn=  0.181   116708 tok/s
+  [As5678]   450/1220 tok=  7.39M loss=   5.2333 gn=  0.187   116700 tok/s
+  [As5678]   500/1220 tok=  8.21M loss=   4.9970 gn=  0.236   116703 tok/s
+  [As5678]   550/1220 tok=  9.03M loss=   4.7534 gn=  0.167   116698 tok/s
+  [As5678]   600/1220 tok=  9.85M loss=   4.6551 gn=  0.182   116696 tok/s
+  [As5678]   650/1220 tok= 10.67M loss=   4.3303 gn=  0.211   116703 tok/s
+  [As5678]   700/1220 tok= 11.49M loss=   5.0718 gn=  0.303   116708 tok/s
+  [As5678]   750/1220 tok= 12.30M loss=   4.4897 gn=  0.209   116703 tok/s
+  [As5678]   800/1220 tok= 13.12M loss=   4.3869 gn=  0.200   116711 tok/s
+  [As5678]   850/1220 tok= 13.94M loss=   4.1836 gn=  0.196   116708 tok/s
+  [As5678]   900/1220 tok= 14.76M loss=   4.5506 gn=  0.228   116707 tok/s
+  [As5678]   950/1220 tok= 15.58M loss=   4.3838 gn=  0.216   116707 tok/s
+  [As5678]  1000/1220 tok= 16.40M loss=   4.4013 gn=  0.235   116707 tok/s
+  [As5678]  1050/1220 tok= 17.22M loss=   4.0988 gn=  0.210   116708 tok/s
+  [As5678]  1100/1220 tok= 18.04M loss=   4.4805 gn=  0.218   116709 tok/s
+  [As5678]  1150/1220 tok= 18.86M loss=   4.4103 gn=  0.212   116711 tok/s
+  [As5678]  1200/1220 tok= 19.68M loss=   4.3486 gn=  0.226   116712 tok/s
+  [As5678]  1219/1220 tok= 19.99M loss=   4.1608 gn=  0.192   116711 tok/s
+  -> A L0 obs 10.44758 vs exp 10.39721 (gap 48bp) E[L]=None
+     bpb={'web': 1.839143, 'code': 2.481478, 'math': 1.247579, 'stem': 1.928539, 'reason': 1.614247, 'longctx': 1.83573, 'indic': 0.998773, 'agentic': 1.808906}
+  [As9012]     0/1220 tok=  0.02M loss=  10.4511 gn=  3.215    84815 tok/s
+  [As9012]    50/1220 tok=  0.84M loss=   6.7615 gn=  0.406   116154 tok/s
+  [As9012]   100/1220 tok=  1.65M loss=   6.2542 gn=  0.236   116589 tok/s
+  [As9012]   150/1220 tok=  2.47M loss=   5.5210 gn=  0.223   116706 tok/s
+  [As9012]   200/1220 tok=  3.29M loss=   5.2460 gn=  0.200   116728 tok/s
+  [As9012]   250/1220 tok=  4.11M loss=   5.0482 gn=  0.221   116739 tok/s
+  [As9012]   300/1220 tok=  4.93M loss=   5.0324 gn=  0.214   116739 tok/s
+  [As9012]   350/1220 tok=  5.75M loss=   4.9944 gn=  0.208   116739 tok/s
+  [As9012]   400/1220 tok=  6.57M loss=   4.9508 gn=  0.185   116736 tok/s
+  [As9012]   450/1220 tok=  7.39M loss=   4.4575 gn=  0.215   116736 tok/s
+  [As9012]   500/1220 tok=  8.21M loss=   5.1177 gn=  0.195   116738 tok/s
+  [As9012]   550/1220 tok=  9.03M loss=   4.5912 gn=  0.201   116736 tok/s
+  [As9012]   600/1220 tok=  9.85M loss=   4.9334 gn=  0.179   116736 tok/s
+  [As9012]   650/1220 tok= 10.67M loss=   4.7658 gn=  0.172   116734 tok/s
+  [As9012]   700/1220 tok= 11.49M loss=   4.5864 gn=  0.232   116734 tok/s
+  [As9012]   750/1220 tok= 12.30M loss=   4.5267 gn=  0.259   116735 tok/s
+  [As9012]   800/1220 tok= 13.12M loss=   4.3480 gn=  0.223   116734 tok/s
+  [As9012]   850/1220 tok= 13.94M loss=   4.5341 gn=  0.216   116733 tok/s
+  [As9012]   900/1220 tok= 14.76M loss=   4.1423 gn=  0.219   116729 tok/s
+  [As9012]   950/1220 tok= 15.58M loss=   4.4311 gn=  0.260   116727 tok/s
+  [As9012]  1000/1220 tok= 16.40M loss=   4.2027 gn=  0.230   116721 tok/s
+  [As9012]  1050/1220 tok= 17.22M loss=   4.2899 gn=  0.222   116721 tok/s
+  [As9012]  1100/1220 tok= 18.04M loss=   4.5456 gn=  0.234   116721 tok/s
+  [As9012]  1150/1220 tok= 18.86M loss=   4.0129 gn=  0.202   116722 tok/s
+  [As9012]  1200/1220 tok= 19.68M loss=   4.4683 gn=  0.238   116723 tok/s
+  [As9012]  1219/1220 tok= 19.99M loss=   4.2190 gn=  0.231   116724 tok/s
+  -> A L0 obs 10.45112 vs exp 10.39721 (gap 52bp) E[L]=None
+     bpb={'web': 1.825528, 'code': 2.383181, 'math': 0.937226, 'stem': 1.85613, 'reason': 1.509385, 'longctx': 1.810041, 'indic': 0.998926, 'agentic': 1.682285}
+wrote /work/Session_7/assignment/output/noise_A.json

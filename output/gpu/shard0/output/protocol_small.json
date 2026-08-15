@@ -1,0 +1,26 @@
+{
+  "failed": [],
+  "n_gpu": 1,
+  "results": [
+    {
+      "gpu": 0,
+      "job": "noise_A",
+      "rc": 0,
+      "secs": 521.7
+    },
+    {
+      "gpu": 0,
+      "job": "small_A",
+      "rc": 0,
+      "secs": 358.4
+    },
+    {
+      "gpu": 0,
+      "job": "small_Dp",
+      "rc": 0,
+      "secs": 244.2
+    }
+  ],
+  "stage": "small",
+  "wall_secs": 1124.2
+}

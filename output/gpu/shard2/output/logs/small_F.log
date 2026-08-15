@@ -1,0 +1,58 @@
+/opt/pytorch/bin/python /work/Session_7/assignment/src/kron/train_kron.py --arms F --scale local --device cuda --tokens 40000000 --seeds 1234 --batch-size 32 --eval-blocks 24 --out small_F
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+device=cuda  lanes=['web', 'code', 'math', 'stem', 'reason', 'longctx', 'indic', 'agentic']
+collision gate: 43 tokens (13bp), 8140bp degenerate
+  [F]     0/2441 tok=  0.02M loss=8248.7451 gn= 10.051    25455 tok/s
+  [F]    50/2441 tok=  0.84M loss=7072.8892 gn=311.415   122581 tok/s
+  [F]   100/2441 tok=  1.65M loss=6969.0332 gn= 53.569   127373 tok/s
+  [F]   150/2441 tok=  2.47M loss=6995.8047 gn=113.359   129053 tok/s
+  [F]   200/2441 tok=  3.29M loss=6555.7100 gn=134.123   129934 tok/s
+  [F]   250/2441 tok=  4.11M loss=6688.0469 gn=154.930   130468 tok/s
+  [F]   300/2441 tok=  4.93M loss=6553.1187 gn=128.724   130827 tok/s
+  [F]   350/2441 tok=  5.75M loss=6458.8525 gn=173.273   131084 tok/s
+  [F]   400/2441 tok=  6.57M loss=6545.4502 gn=111.928   131279 tok/s
+  [F]   450/2441 tok=  7.39M loss=6470.6694 gn=154.064   131430 tok/s
+  [F]   500/2441 tok=  8.21M loss=6322.7554 gn=147.827   131550 tok/s
+  [F]   550/2441 tok=  9.03M loss=6257.7715 gn=131.344   131651 tok/s
+  [F]   600/2441 tok=  9.85M loss=6072.2720 gn=134.175   131734 tok/s
+  [F]   650/2441 tok= 10.67M loss=6182.0288 gn=130.295   131804 tok/s
+  [F]   700/2441 tok= 11.49M loss=6064.1587 gn=122.975   131865 tok/s
+  [F]   750/2441 tok= 12.30M loss=5781.5776 gn=170.564   131906 tok/s
+  [F]   800/2441 tok= 13.12M loss=6092.4053 gn=141.275   131941 tok/s
+  [F]   850/2441 tok= 13.94M loss=5938.1914 gn=133.177   131971 tok/s
+  [F]   900/2441 tok= 14.76M loss=6256.4233 gn=155.563   131998 tok/s
+  [F]   950/2441 tok= 15.58M loss=5961.2949 gn=192.428   132022 tok/s
+  [F]  1000/2441 tok= 16.40M loss=6017.4365 gn=136.523   132043 tok/s
+  [F]  1050/2441 tok= 17.22M loss=6139.1978 gn=148.752   132061 tok/s
+  [F]  1100/2441 tok= 18.04M loss=6131.4575 gn=154.008   132078 tok/s
+  [F]  1150/2441 tok= 18.86M loss=5811.0225 gn=140.341   132093 tok/s
+  [F]  1200/2441 tok= 19.68M loss=5882.7427 gn=178.429   132108 tok/s
+  [F]  1250/2441 tok= 20.50M loss=6089.4302 gn=143.528   132122 tok/s
+  [F]  1300/2441 tok= 21.32M loss=6268.6836 gn=177.430   132134 tok/s
+  [F]  1350/2441 tok= 22.13M loss=6062.6919 gn=181.592   132145 tok/s
+  [F]  1400/2441 tok= 22.95M loss=5686.4165 gn=186.775   132154 tok/s
+  [F]  1450/2441 tok= 23.77M loss=5823.9678 gn=150.182   132163 tok/s
+  [F]  1500/2441 tok= 24.59M loss=5925.6372 gn=181.732   132171 tok/s
+  [F]  1550/2441 tok= 25.41M loss=5919.5303 gn=213.128   132180 tok/s
+  [F]  1600/2441 tok= 26.23M loss=5629.7949 gn=162.576   132188 tok/s
+  [F]  1650/2441 tok= 27.05M loss=6034.1294 gn=235.097   132196 tok/s
+  [F]  1700/2441 tok= 27.87M loss=5849.6606 gn=216.791   132203 tok/s
+  [F]  1750/2441 tok= 28.69M loss=5425.4502 gn=208.880   132211 tok/s
+  [F]  1800/2441 tok= 29.51M loss=5504.3955 gn=192.598   132218 tok/s
+  [F]  1850/2441 tok= 30.33M loss=5811.3350 gn=179.717   132225 tok/s
+  [F]  1900/2441 tok= 31.15M loss=5625.9858 gn=200.400   132231 tok/s
+  [F]  1950/2441 tok= 31.97M loss=5570.7271 gn=184.607   132237 tok/s
+  [F]  2000/2441 tok= 32.78M loss=5680.9507 gn=194.555   132214 tok/s
+  [F]  2050/2441 tok= 33.60M loss=5313.2529 gn=222.411   132219 tok/s
+  [F]  2100/2441 tok= 34.42M loss=5360.6738 gn=210.537   132225 tok/s
+  [F]  2150/2441 tok= 35.24M loss=5718.5918 gn=198.515   132232 tok/s
+  [F]  2200/2441 tok= 36.06M loss=5531.1992 gn=204.007   132238 tok/s
+  [F]  2250/2441 tok= 36.88M loss=5602.1206 gn=199.237   132244 tok/s
+  [F]  2300/2441 tok= 37.70M loss=5526.2651 gn=238.247   132249 tok/s
+  [F]  2350/2441 tok= 38.52M loss=5567.5562 gn=206.813   132254 tok/s
+  [F]  2400/2441 tok= 39.34M loss=5731.5659 gn=225.253   132259 tok/s
+  [F]  2440/2441 tok= 39.99M loss=5822.9087 gn=217.202   132263 tok/s
+  -> F L0 obs 11651.95801 vs exp None (gap Nonebp) E[L]=None
+     bpb={'web': 3505.690764, 'code': 6514.198599, 'math': 4381.094652, 'stem': 4716.399525, 'reason': 4915.148243, 'longctx': 4012.987237, 'indic': 3501.818433, 'agentic': 4921.006621}
+wrote /work/Session_7/assignment/output/small_F.json

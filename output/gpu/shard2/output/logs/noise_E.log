@@ -1,0 +1,90 @@
+/opt/pytorch/bin/python /work/Session_7/assignment/src/kron/train_kron.py --arms E --scale local --device cuda --tokens 20000000 --seeds 1234,5678,9012 --batch-size 32 --eval-blocks 24 --out noise_E
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+device=cuda  lanes=['web', 'code', 'math', 'stem', 'reason', 'longctx', 'indic', 'agentic']
+collision gate: 43 tokens (13bp), 8140bp degenerate
+  [Es1234]     0/1220 tok=  0.02M loss=  25.2394 gn=  0.358    15615 tok/s
+  [Es1234]    50/1220 tok=  0.84M loss=  12.0221 gn=  0.310    99719 tok/s
+  [Es1234]   100/1220 tok=  1.65M loss=   9.5473 gn=  0.720   105350 tok/s
+  [Es1234]   150/1220 tok=  2.47M loss=   9.1941 gn=  0.297   107391 tok/s
+  [Es1234]   200/1220 tok=  3.29M loss=   8.6158 gn=  0.262   108445 tok/s
+  [Es1234]   250/1220 tok=  4.11M loss=   8.5593 gn=  0.179   109092 tok/s
+  [Es1234]   300/1220 tok=  4.93M loss=   8.0862 gn=  0.149   109528 tok/s
+  [Es1234]   350/1220 tok=  5.75M loss=   7.8763 gn=  0.218   109842 tok/s
+  [Es1234]   400/1220 tok=  6.57M loss=   8.5334 gn=  0.172   110077 tok/s
+  [Es1234]   450/1220 tok=  7.39M loss=   7.2111 gn=  0.164   110238 tok/s
+  [Es1234]   500/1220 tok=  8.21M loss=   7.5659 gn=  0.200   110388 tok/s
+  [Es1234]   550/1220 tok=  9.03M loss=   7.6195 gn=  0.154   110513 tok/s
+  [Es1234]   600/1220 tok=  9.85M loss=   6.9333 gn=  0.189   110619 tok/s
+  [Es1234]   650/1220 tok= 10.67M loss=   7.2609 gn=  0.178   110708 tok/s
+  [Es1234]   700/1220 tok= 11.49M loss=   7.1221 gn=  0.199   110785 tok/s
+  [Es1234]   750/1220 tok= 12.30M loss=   6.1345 gn=  0.193   110852 tok/s
+  [Es1234]   800/1220 tok= 13.12M loss=   7.2514 gn=  0.190   110911 tok/s
+  [Es1234]   850/1220 tok= 13.94M loss=   6.8119 gn=  0.202   110963 tok/s
+  [Es1234]   900/1220 tok= 14.76M loss=   6.6143 gn=  0.242   111009 tok/s
+  [Es1234]   950/1220 tok= 15.58M loss=   6.9771 gn=  0.222   111051 tok/s
+  [Es1234]  1000/1220 tok= 16.40M loss=   7.0811 gn=  0.214   111086 tok/s
+  [Es1234]  1050/1220 tok= 17.22M loss=   6.9730 gn=  0.195   111122 tok/s
+  [Es1234]  1100/1220 tok= 18.04M loss=   7.0004 gn=  0.210   111154 tok/s
+  [Es1234]  1150/1220 tok= 18.86M loss=   6.9155 gn=  0.186   111183 tok/s
+  [Es1234]  1200/1220 tok= 19.68M loss=   6.9706 gn=  0.219   111207 tok/s
+  [Es1234]  1219/1220 tok= 19.99M loss=   6.9134 gn=  0.221   111217 tok/s
+  -> E L0 obs 24.75054 vs exp 24.7312 (gap 8bp) E[L]=4.4568
+     bpb={'web': 2.92576, 'code': 3.538044, 'math': 1.516331, 'stem': 3.166934, 'reason': 2.809721, 'longctx': 2.740106, 'indic': 1.250224, 'agentic': 3.064729}
+  [Es5678]     0/1220 tok=  0.02M loss=  26.5340 gn=  0.419    80058 tok/s
+  [Es5678]    50/1220 tok=  0.84M loss=  10.8631 gn=  0.372   110868 tok/s
+  [Es5678]   100/1220 tok=  1.65M loss=   9.4597 gn=  0.160   111354 tok/s
+  [Es5678]   150/1220 tok=  2.47M loss=  10.0947 gn=  0.268   111524 tok/s
+  [Es5678]   200/1220 tok=  3.29M loss=   8.6337 gn=  0.217   111598 tok/s
+  [Es5678]   250/1220 tok=  4.11M loss=   8.2123 gn=  0.226   111636 tok/s
+  [Es5678]   300/1220 tok=  4.93M loss=   8.3329 gn=  0.231   111668 tok/s
+  [Es5678]   350/1220 tok=  5.75M loss=   7.8237 gn=  0.278   111692 tok/s
+  [Es5678]   400/1220 tok=  6.57M loss=   7.8721 gn=  0.261   111708 tok/s
+  [Es5678]   450/1220 tok=  7.39M loss=   8.4745 gn=  0.188   111715 tok/s
+  [Es5678]   500/1220 tok=  8.21M loss=   7.7284 gn=  0.221   111722 tok/s
+  [Es5678]   550/1220 tok=  9.03M loss=   7.4114 gn=  0.169   111728 tok/s
+  [Es5678]   600/1220 tok=  9.85M loss=   7.4213 gn=  0.188   111731 tok/s
+  [Es5678]   650/1220 tok= 10.67M loss=   6.8653 gn=  0.213   111737 tok/s
+  [Es5678]   700/1220 tok= 11.49M loss=   7.7848 gn=  0.320   111741 tok/s
+  [Es5678]   750/1220 tok= 12.30M loss=   7.0745 gn=  0.214   111746 tok/s
+  [Es5678]   800/1220 tok= 13.12M loss=   6.8777 gn=  0.212   111751 tok/s
+  [Es5678]   850/1220 tok= 13.94M loss=   6.6571 gn=  0.195   111746 tok/s
+  [Es5678]   900/1220 tok= 14.76M loss=   7.1095 gn=  0.226   111751 tok/s
+  [Es5678]   950/1220 tok= 15.58M loss=   7.0211 gn=  0.190   111755 tok/s
+  [Es5678]  1000/1220 tok= 16.40M loss=   7.2530 gn=  0.225   111749 tok/s
+  [Es5678]  1050/1220 tok= 17.22M loss=   6.2895 gn=  0.215   111750 tok/s
+  [Es5678]  1100/1220 tok= 18.04M loss=   7.3106 gn=  0.230   111751 tok/s
+  [Es5678]  1150/1220 tok= 18.86M loss=   6.8895 gn=  0.213   111753 tok/s
+  [Es5678]  1200/1220 tok= 19.68M loss=   6.9003 gn=  0.283   111754 tok/s
+  [Es5678]  1219/1220 tok= 19.99M loss=   6.6067 gn=  0.219   111754 tok/s
+  -> E L0 obs 26.04763 vs exp 26.03435 (gap 5bp) E[L]=4.6917
+     bpb={'web': 2.918251, 'code': 3.476142, 'math': 1.380504, 'stem': 3.135863, 'reason': 2.801619, 'longctx': 2.732334, 'indic': 1.240526, 'agentic': 3.084971}
+  [Es9012]     0/1220 tok=  0.02M loss=  26.2010 gn=  0.483    80030 tok/s
+  [Es9012]    50/1220 tok=  0.84M loss=  12.2635 gn=  0.103   110986 tok/s
+  [Es9012]   100/1220 tok=  1.65M loss=  10.0929 gn=  0.265   111414 tok/s
+  [Es9012]   150/1220 tok=  2.47M loss=   9.0974 gn=  0.272   111548 tok/s
+  [Es9012]   200/1220 tok=  3.29M loss=   8.6624 gn=  0.125   111610 tok/s
+  [Es9012]   250/1220 tok=  4.11M loss=   8.0301 gn=  0.208   111654 tok/s
+  [Es9012]   300/1220 tok=  4.93M loss=   8.2489 gn=  0.188   111671 tok/s
+  [Es9012]   350/1220 tok=  5.75M loss=   8.1402 gn=  0.174   111689 tok/s
+  [Es9012]   400/1220 tok=  6.57M loss=   7.8559 gn=  0.192   111705 tok/s
+  [Es9012]   450/1220 tok=  7.39M loss=   7.3621 gn=  0.259   111704 tok/s
+  [Es9012]   500/1220 tok=  8.21M loss=   8.0813 gn=  0.206   111710 tok/s
+  [Es9012]   550/1220 tok=  9.03M loss=   6.8179 gn=  0.180   111718 tok/s
+  [Es9012]   600/1220 tok=  9.85M loss=   7.9271 gn=  0.191   111726 tok/s
+  [Es9012]   650/1220 tok= 10.67M loss=   7.5028 gn=  0.202   111732 tok/s
+  [Es9012]   700/1220 tok= 11.49M loss=   7.4709 gn=  0.174   111733 tok/s
+  [Es9012]   750/1220 tok= 12.30M loss=   7.4254 gn=  0.260   111738 tok/s
+  [Es9012]   800/1220 tok= 13.12M loss=   6.7010 gn=  0.177   111742 tok/s
+  [Es9012]   850/1220 tok= 13.94M loss=   7.3210 gn=  0.173   111745 tok/s
+  [Es9012]   900/1220 tok= 14.76M loss=   6.7725 gn=  0.189   111746 tok/s
+  [Es9012]   950/1220 tok= 15.58M loss=   7.3710 gn=  0.221   111749 tok/s
+  [Es9012]  1000/1220 tok= 16.40M loss=   7.1100 gn=  0.192   111751 tok/s
+  [Es9012]  1050/1220 tok= 17.22M loss=   7.0229 gn=  0.188   111750 tok/s
+  [Es9012]  1100/1220 tok= 18.04M loss=   7.3728 gn=  0.209   111753 tok/s
+  [Es9012]  1150/1220 tok= 18.86M loss=   6.6532 gn=  0.185   111753 tok/s
+  [Es9012]  1200/1220 tok= 19.68M loss=   7.0593 gn=  0.196   111754 tok/s
+  [Es9012]  1219/1220 tok= 19.99M loss=   7.1341 gn=  0.201   111754 tok/s
+  -> E L0 obs 25.70626 vs exp 25.70634 (gap 0bp) E[L]=4.6325
+     bpb={'web': 2.944223, 'code': 3.654555, 'math': 1.829482, 'stem': 3.249512, 'reason': 2.879873, 'longctx': 2.767916, 'indic': 1.284277, 'agentic': 3.253753}
+wrote /work/Session_7/assignment/output/noise_E.json

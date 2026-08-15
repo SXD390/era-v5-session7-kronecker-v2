@@ -1,0 +1,14 @@
+{
+  "failed": [],
+  "n_gpu": 1,
+  "results": [
+    {
+      "gpu": 0,
+      "job": "large_A",
+      "rc": 0,
+      "secs": 2921.1
+    }
+  ],
+  "stage": "large",
+  "wall_secs": 2921.1
+}

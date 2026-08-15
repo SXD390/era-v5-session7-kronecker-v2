@@ -1,0 +1,902 @@
+{
+  "c1": {},
+  "diagnostics": {
+    "large": {
+      "A": {
+        "agentic": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8478,
+            "conf_hi": 0.9997,
+            "conf_lo": 0.0055,
+            "exact_bp": 1522,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9977
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9693,
+            "conf_hi": 0.0439,
+            "conf_lo": 0.0055,
+            "exact_bp": 307,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9915
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 6395,
+            "conf_hi": 0.9997,
+            "conf_lo": 0.2285,
+            "exact_bp": 3605,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "code": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8645,
+            "conf_hi": 0.9553,
+            "conf_lo": 0.0052,
+            "exact_bp": 1355,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9991
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9532,
+            "conf_hi": 0.076,
+            "conf_lo": 0.0052,
+            "exact_bp": 468,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9953
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 7482,
+            "conf_hi": 0.9553,
+            "conf_lo": 0.2303,
+            "exact_bp": 2518,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "indic": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 7240,
+            "conf_hi": 0.9677,
+            "conf_lo": 0.0186,
+            "exact_bp": 2760,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9999
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9274,
+            "conf_hi": 0.1118,
+            "conf_lo": 0.0186,
+            "exact_bp": 726,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9996
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 4199,
+            "conf_hi": 0.9677,
+            "conf_lo": 0.3849,
+            "exact_bp": 5801,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "longctx": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8451,
+            "conf_hi": 0.9814,
+            "conf_lo": 0.0037,
+            "exact_bp": 1549,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9591,
+            "conf_hi": 0.0461,
+            "conf_lo": 0.0037,
+            "exact_bp": 409,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9998
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 6206,
+            "conf_hi": 0.9814,
+            "conf_lo": 0.1784,
+            "exact_bp": 3794,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "math": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9786,
+            "conf_hi": 0.9563,
+            "conf_lo": 0.0088,
+            "exact_bp": 214,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9892,
+            "conf_hi": 0.0471,
+            "conf_lo": 0.0088,
+            "exact_bp": 108,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9319,
+            "conf_hi": 0.9563,
+            "conf_lo": 0.136,
+            "exact_bp": 681,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "reason": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8052,
+            "conf_hi": 0.9987,
+            "conf_lo": 0.0105,
+            "exact_bp": 1948,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9331,
+            "conf_hi": 0.0937,
+            "conf_lo": 0.0105,
+            "exact_bp": 669,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 5592,
+            "conf_hi": 0.9987,
+            "conf_lo": 0.2771,
+            "exact_bp": 4408,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "stem": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8125,
+            "conf_hi": 0.9963,
+            "conf_lo": 0.0052,
+            "exact_bp": 1875,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9703,
+            "conf_hi": 0.0545,
+            "conf_lo": 0.0052,
+            "exact_bp": 297,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 5000,
+            "conf_hi": 0.9963,
+            "conf_lo": 0.2573,
+            "exact_bp": 5000,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "web": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8949,
+            "conf_hi": 0.982,
+            "conf_lo": 0.0043,
+            "exact_bp": 1051,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9999
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9715,
+            "conf_hi": 0.0403,
+            "conf_lo": 0.0043,
+            "exact_bp": 285,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9996
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 7638,
+            "conf_hi": 0.982,
+            "conf_lo": 0.1557,
+            "exact_bp": 2362,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        }
+      }
+    },
+    "small": {
+      "A": {
+        "agentic": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 5514,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.0056,
+            "exact_bp": 4486,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9461,
+            "conf_hi": 0.0943,
+            "conf_lo": 0.0056,
+            "exact_bp": 539,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 751,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.8456,
+            "exact_bp": 9249,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "code": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 6376,
+            "conf_hi": 0.9986,
+            "conf_lo": 0.0047,
+            "exact_bp": 3624,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9117,
+            "conf_hi": 0.1248,
+            "conf_lo": 0.0047,
+            "exact_bp": 883,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9998
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 2026,
+            "conf_hi": 0.9986,
+            "conf_lo": 0.6517,
+            "exact_bp": 7974,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "indic": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 5205,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.0197,
+            "exact_bp": 4795,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9999
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8999,
+            "conf_hi": 0.1768,
+            "conf_lo": 0.0197,
+            "exact_bp": 1001,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 545,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.8154,
+            "exact_bp": 9455,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "longctx": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 7393,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.0061,
+            "exact_bp": 2607,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9556,
+            "conf_hi": 0.0739,
+            "conf_lo": 0.0061,
+            "exact_bp": 444,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 3745,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.3655,
+            "exact_bp": 6255,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "math": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 6391,
+            "conf_hi": 0.9987,
+            "conf_lo": 0.0067,
+            "exact_bp": 3609,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9997
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 7860,
+            "conf_hi": 0.2723,
+            "conf_lo": 0.0067,
+            "exact_bp": 2140,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9984
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 3527,
+            "conf_hi": 0.9987,
+            "conf_lo": 0.5242,
+            "exact_bp": 6473,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "reason": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 5507,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.0088,
+            "exact_bp": 4493,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 9985
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 8594,
+            "conf_hi": 0.1842,
+            "conf_lo": 0.0088,
+            "exact_bp": 1406,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 9943
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 1100,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.7297,
+            "exact_bp": 8900,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "stem": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 5993,
+            "conf_hi": 0.9994,
+            "conf_lo": 0.0056,
+            "exact_bp": 4007,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9510,
+            "conf_hi": 0.0768,
+            "conf_lo": 0.0056,
+            "exact_bp": 490,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 964,
+            "conf_hi": 0.9994,
+            "conf_lo": 0.742,
+            "exact_bp": 9036,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "web": {
+          "all": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 7705,
+            "conf_hi": 0.9993,
+            "conf_lo": 0.0053,
+            "exact_bp": 2295,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 9632,
+            "conf_hi": 0.0593,
+            "conf_lo": 0.0053,
+            "exact_bp": 368,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 0,
+            "clean_miss_bp": 4304,
+            "conf_hi": 0.9993,
+            "conf_lo": 0.342,
+            "exact_bp": 5696,
+            "gini": 0.0,
+            "hallucination_bp": 0,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        }
+      },
+      "Dp": {
+        "agentic": {
+          "all": {
+            "chimera_bp": 1320,
+            "clean_miss_bp": 2175,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.0056,
+            "exact_bp": 4416,
+            "gini": 0.2466,
+            "hallucination_bp": 2089,
+            "n": 24576,
+            "wellformed_bp": 9996
+          },
+          "ambiguous": {
+            "chimera_bp": 1589,
+            "clean_miss_bp": 1670,
+            "conf_hi": 0.0943,
+            "conf_lo": 0.0056,
+            "exact_bp": 1036,
+            "gini": 0.2091,
+            "hallucination_bp": 5705,
+            "n": 4915,
+            "wellformed_bp": 9998
+          },
+          "confident": {
+            "chimera_bp": 106,
+            "clean_miss_bp": 730,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.8456,
+            "exact_bp": 9085,
+            "gini": 0.2886,
+            "hallucination_bp": 79,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "code": {
+          "all": {
+            "chimera_bp": 1469,
+            "clean_miss_bp": 3588,
+            "conf_hi": 0.9986,
+            "conf_lo": 0.0047,
+            "exact_bp": 3278,
+            "gini": 0.2464,
+            "hallucination_bp": 1665,
+            "n": 24576,
+            "wellformed_bp": 9998
+          },
+          "ambiguous": {
+            "chimera_bp": 2047,
+            "clean_miss_bp": 2317,
+            "conf_hi": 0.1248,
+            "conf_lo": 0.0047,
+            "exact_bp": 1443,
+            "gini": 0.2009,
+            "hallucination_bp": 4193,
+            "n": 4915,
+            "wellformed_bp": 9994
+          },
+          "confident": {
+            "chimera_bp": 238,
+            "clean_miss_bp": 2044,
+            "conf_hi": 0.9986,
+            "conf_lo": 0.6517,
+            "exact_bp": 7459,
+            "gini": 0.2868,
+            "hallucination_bp": 258,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "indic": {
+          "all": {
+            "chimera_bp": 1654,
+            "clean_miss_bp": 3503,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.0197,
+            "exact_bp": 4371,
+            "gini": 0.4889,
+            "hallucination_bp": 472,
+            "n": 24576,
+            "wellformed_bp": 9063
+          },
+          "ambiguous": {
+            "chimera_bp": 3530,
+            "clean_miss_bp": 4557,
+            "conf_hi": 0.1768,
+            "conf_lo": 0.0197,
+            "exact_bp": 763,
+            "gini": 0.5047,
+            "hallucination_bp": 1150,
+            "n": 4915,
+            "wellformed_bp": 7064
+          },
+          "confident": {
+            "chimera_bp": 59,
+            "clean_miss_bp": 620,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.8154,
+            "exact_bp": 9284,
+            "gini": 0.4772,
+            "hallucination_bp": 37,
+            "n": 4916,
+            "wellformed_bp": 9996
+          }
+        },
+        "longctx": {
+          "all": {
+            "chimera_bp": 4165,
+            "clean_miss_bp": 2157,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.0061,
+            "exact_bp": 1794,
+            "gini": 0.3051,
+            "hallucination_bp": 1885,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 3495,
+            "clean_miss_bp": 932,
+            "conf_hi": 0.0739,
+            "conf_lo": 0.0061,
+            "exact_bp": 574,
+            "gini": 0.2735,
+            "hallucination_bp": 4999,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 2193,
+            "clean_miss_bp": 2301,
+            "conf_hi": 0.9998,
+            "conf_lo": 0.3655,
+            "exact_bp": 4980,
+            "gini": 0.3597,
+            "hallucination_bp": 527,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "math": {
+          "all": {
+            "chimera_bp": 859,
+            "clean_miss_bp": 4865,
+            "conf_hi": 0.9987,
+            "conf_lo": 0.0067,
+            "exact_bp": 3837,
+            "gini": 0.1994,
+            "hallucination_bp": 439,
+            "n": 24576,
+            "wellformed_bp": 9993
+          },
+          "ambiguous": {
+            "chimera_bp": 1320,
+            "clean_miss_bp": 5150,
+            "conf_hi": 0.2723,
+            "conf_lo": 0.0067,
+            "exact_bp": 2181,
+            "gini": 0.1925,
+            "hallucination_bp": 1349,
+            "n": 4915,
+            "wellformed_bp": 9967
+          },
+          "confident": {
+            "chimera_bp": 238,
+            "clean_miss_bp": 3277,
+            "conf_hi": 0.9987,
+            "conf_lo": 0.5242,
+            "exact_bp": 6404,
+            "gini": 0.2076,
+            "hallucination_bp": 81,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "reason": {
+          "all": {
+            "chimera_bp": 2415,
+            "clean_miss_bp": 2898,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.0088,
+            "exact_bp": 3748,
+            "gini": 0.2405,
+            "hallucination_bp": 939,
+            "n": 24576,
+            "wellformed_bp": 9891
+          },
+          "ambiguous": {
+            "chimera_bp": 3683,
+            "clean_miss_bp": 2431,
+            "conf_hi": 0.1842,
+            "conf_lo": 0.0088,
+            "exact_bp": 1017,
+            "gini": 0.252,
+            "hallucination_bp": 2869,
+            "n": 4915,
+            "wellformed_bp": 9833
+          },
+          "confident": {
+            "chimera_bp": 256,
+            "clean_miss_bp": 1103,
+            "conf_hi": 0.9999,
+            "conf_lo": 0.7297,
+            "exact_bp": 8584,
+            "gini": 0.2592,
+            "hallucination_bp": 57,
+            "n": 4916,
+            "wellformed_bp": 9998
+          }
+        },
+        "stem": {
+          "all": {
+            "chimera_bp": 1900,
+            "clean_miss_bp": 2646,
+            "conf_hi": 0.9994,
+            "conf_lo": 0.0056,
+            "exact_bp": 3533,
+            "gini": 0.2601,
+            "hallucination_bp": 1921,
+            "n": 24576,
+            "wellformed_bp": 10000
+          },
+          "ambiguous": {
+            "chimera_bp": 2299,
+            "clean_miss_bp": 1050,
+            "conf_hi": 0.0768,
+            "conf_lo": 0.0056,
+            "exact_bp": 771,
+            "gini": 0.2402,
+            "hallucination_bp": 5880,
+            "n": 4915,
+            "wellformed_bp": 10000
+          },
+          "confident": {
+            "chimera_bp": 124,
+            "clean_miss_bp": 950,
+            "conf_hi": 0.9994,
+            "conf_lo": 0.742,
+            "exact_bp": 8826,
+            "gini": 0.3082,
+            "hallucination_bp": 100,
+            "n": 4916,
+            "wellformed_bp": 10000
+          }
+        },
+        "web": {
+          "all": {
+            "chimera_bp": 3924,
+            "clean_miss_bp": 2214,
+            "conf_hi": 0.9993,
+            "conf_lo": 0.0053,
+            "exact_bp": 1429,
+            "gini": 0.2244,
+            "hallucination_bp": 2433,
+            "n": 24576,
+            "wellformed_bp": 9901
+          },
+          "ambiguous": {
+            "chimera_bp": 2875,
+            "clean_miss_bp": 616,
+            "conf_hi": 0.0593,
+            "conf_lo": 0.0053,
+            "exact_bp": 407,
+            "gini": 0.229,
+            "hallucination_bp": 6102,
+            "n": 4915,
+            "wellformed_bp": 9974
+          },
+          "confident": {
+            "chimera_bp": 2626,
+            "clean_miss_bp": 2445,
+            "conf_hi": 0.9993,
+            "conf_lo": 0.342,
+            "exact_bp": 4178,
+            "gini": 0.2302,
+            "hallucination_bp": 751,
+            "n": 4916,
+            "wellformed_bp": 9896
+          }
+        }
+      }
+    }
+  },
+  "noise_bands": {
+    "A": {
+      "agentic": 14.4302,
+      "code": 4.0498,
+      "indic": 0.3351,
+      "longctx": 1.4076,
+      "math": 27.6765,
+      "reason": 6.7086,
+      "stem": 3.8507,
+      "web": 0.7422
+    }
+  },
+  "scale_table": [
+    {
+      "d_model": 8096,
+      "dense_adamw_gb": 7.91,
+      "dense_untied_pair": 530579456,
+      "kron_in": 66322432,
+      "kron_out_untied": 66581504,
+      "kron_tied_adamw_gb": 0.99,
+      "kron_tied_total": 66581504,
+      "reduction_x": 7.97,
+      "vocab": 32768
+    },
+    {
+      "d_model": 8096,
+      "dense_adamw_gb": 31.62,
+      "dense_untied_pair": 2122317824,
+      "kron_in": 66322432,
+      "kron_out_untied": 66581504,
+      "kron_tied_adamw_gb": 0.99,
+      "kron_tied_total": 66581504,
+      "reduction_x": 31.88,
+      "vocab": 131072
+    },
+    {
+      "d_model": 8096,
+      "dense_adamw_gb": 241.28,
+      "dense_untied_pair": 16192000000,
+      "kron_in": 66322432,
+      "kron_out_untied": 66581504,
+      "kron_tied_adamw_gb": 0.99,
+      "kron_tied_total": 66581504,
+      "reduction_x": 243.19,
+      "vocab": 1000000
+    }
+  ]
+}

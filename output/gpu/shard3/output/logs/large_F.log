@@ -1,0 +1,119 @@
+/opt/pytorch/bin/python /work/Session_7/assignment/src/kron/train_kron.py --arms F --scale gpu --device cuda --tokens 45000000 --seeds 1234 --batch-size 8 --eval-blocks 24 --out large_F
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+device=cuda  lanes=['web', 'code', 'math', 'stem', 'reason', 'longctx', 'indic', 'agentic']
+collision gate: 43 tokens (13bp), 8140bp degenerate
+  [F]     0/5493 tok=  0.01M loss=8267.9268 gn= 67.235     7325 tok/s
+  [F]    50/5493 tok=  0.42M loss=7480.6426 gn=2392.828    16490 tok/s
+  [F]   100/5493 tok=  0.83M loss=7088.1367 gn=111.174    16686 tok/s
+  [F]   150/5493 tok=  1.24M loss=7240.3657 gn= 75.452    16753 tok/s
+  [F]   200/5493 tok=  1.65M loss=7362.0049 gn= 61.407    16786 tok/s
+  [F]   250/5493 tok=  2.06M loss=7339.0342 gn= 68.783    16806 tok/s
+  [F]   300/5493 tok=  2.47M loss=6356.7070 gn= 84.931    16818 tok/s
+  [F]   350/5493 tok=  2.88M loss=7203.0518 gn= 76.445    16827 tok/s
+  [F]   400/5493 tok=  3.28M loss=7000.6094 gn= 98.551    16834 tok/s
+  [F]   450/5493 tok=  3.69M loss=6951.6846 gn=357.543    16840 tok/s
+  [F]   500/5493 tok=  4.10M loss=6667.7046 gn=133.295    16844 tok/s
+  [F]   550/5493 tok=  4.51M loss=6297.9189 gn=287.174    16848 tok/s
+  [F]   600/5493 tok=  4.92M loss=7059.5117 gn=163.658    16851 tok/s
+  [F]   650/5493 tok=  5.33M loss=7054.5513 gn=239.656    16854 tok/s
+  [F]   700/5493 tok=  5.74M loss=6390.8867 gn=463.072    16856 tok/s
+  [F]   750/5493 tok=  6.15M loss=6791.0537 gn=192.983    16858 tok/s
+  [F]   800/5493 tok=  6.56M loss=6958.9092 gn=128.882    16861 tok/s
+  [F]   850/5493 tok=  6.97M loss=6989.2466 gn=304.165    16862 tok/s
+  [F]   900/5493 tok=  7.38M loss=6221.5337 gn=278.625    16864 tok/s
+  [F]   950/5493 tok=  7.79M loss=6786.5352 gn=911.008    16865 tok/s
+  [F]  1000/5493 tok=  8.20M loss=6588.3149 gn=239.576    16866 tok/s
+  [F]  1050/5493 tok=  8.61M loss=6623.2979 gn=390.065    16868 tok/s
+  [F]  1100/5493 tok=  9.02M loss=6612.5835 gn=249.639    16869 tok/s
+  [F]  1150/5493 tok=  9.43M loss=6788.6719 gn=397.406    16870 tok/s
+  [F]  1200/5493 tok=  9.84M loss=7083.2627 gn=322.468    16871 tok/s
+  [F]  1250/5493 tok= 10.25M loss=7066.8530 gn=319.097    16872 tok/s
+  [F]  1300/5493 tok= 10.66M loss=6487.7881 gn=272.407    16873 tok/s
+  [F]  1350/5493 tok= 11.07M loss=6414.4912 gn=219.405    16873 tok/s
+  [F]  1400/5493 tok= 11.48M loss=6919.6099 gn=252.571    16874 tok/s
+  [F]  1450/5493 tok= 11.89M loss=6480.0366 gn=449.731    16874 tok/s
+  [F]  1500/5493 tok= 12.30M loss=6963.2139 gn=233.700    16875 tok/s
+  [F]  1550/5493 tok= 12.71M loss=5739.8423 gn=1811.010    16876 tok/s
+  [F]  1600/5493 tok= 13.12M loss=6954.4736 gn=256.571    16876 tok/s
+  [F]  1650/5493 tok= 13.52M loss=7061.2090 gn=225.849    16877 tok/s
+  [F]  1700/5493 tok= 13.93M loss=6344.8003 gn=219.155    16877 tok/s
+  [F]  1750/5493 tok= 14.34M loss=6952.0898 gn=234.405    16878 tok/s
+  [F]  1800/5493 tok= 14.75M loss=6863.9629 gn=237.513    16878 tok/s
+  [F]  1850/5493 tok= 15.16M loss=6618.1313 gn=744.046    16879 tok/s
+  [F]  1900/5493 tok= 15.57M loss=6689.3872 gn=755.337    16879 tok/s
+  [F]  1950/5493 tok= 15.98M loss=6282.5068 gn=274.106    16880 tok/s
+  [F]  2000/5493 tok= 16.39M loss=6962.7139 gn=194.551    16880 tok/s
+  [F]  2050/5493 tok= 16.80M loss=6948.6562 gn=196.060    16881 tok/s
+  [F]  2100/5493 tok= 17.21M loss=6601.6382 gn=1722.355    16881 tok/s
+  [F]  2150/5493 tok= 17.62M loss=7011.6323 gn=226.957    16881 tok/s
+  [F]  2200/5493 tok= 18.03M loss=6033.8916 gn=639.630    16881 tok/s
+  [F]  2250/5493 tok= 18.44M loss=6263.8901 gn=1014.890    16882 tok/s
+  [F]  2300/5493 tok= 18.85M loss=6521.3345 gn=287.886    16882 tok/s
+  [F]  2350/5493 tok= 19.26M loss=6833.0903 gn=280.875    16882 tok/s
+  [F]  2400/5493 tok= 19.67M loss=5485.8628 gn=637.497    16882 tok/s
+  [F]  2450/5493 tok= 20.08M loss=6941.3516 gn=534.973    16882 tok/s
+  [F]  2500/5493 tok= 20.49M loss=6617.7969 gn=210.336    16883 tok/s
+  [F]  2550/5493 tok= 20.90M loss=6888.3022 gn=442.882    16883 tok/s
+  [F]  2600/5493 tok= 21.31M loss=6481.4897 gn=646.227    16883 tok/s
+  [F]  2650/5493 tok= 21.72M loss=6883.7651 gn=379.329    16883 tok/s
+  [F]  2700/5493 tok= 22.13M loss=6941.2319 gn=421.345    16883 tok/s
+  [F]  2750/5493 tok= 22.54M loss=6183.6597 gn=2606.073    16883 tok/s
+  [F]  2800/5493 tok= 22.95M loss=6623.6562 gn=232.490    16884 tok/s
+  [F]  2850/5493 tok= 23.36M loss=7059.4409 gn=186.149    16884 tok/s
+  [F]  2900/5493 tok= 23.76M loss=5740.3135 gn=266.170    16884 tok/s
+  [F]  2950/5493 tok= 24.17M loss=6650.9258 gn=321.987    16884 tok/s
+  [F]  3000/5493 tok= 24.58M loss=6107.8638 gn=412.027    16884 tok/s
+  [F]  3050/5493 tok= 24.99M loss=6715.1904 gn=399.908    16884 tok/s
+  [F]  3100/5493 tok= 25.40M loss=6621.5625 gn=740.680    16884 tok/s
+  [F]  3150/5493 tok= 25.81M loss=6729.6719 gn=470.814    16884 tok/s
+  [F]  3200/5493 tok= 26.22M loss=6132.9351 gn=4515.643    16884 tok/s
+  [F]  3250/5493 tok= 26.63M loss=6747.3701 gn=581.807    16884 tok/s
+  [F]  3300/5493 tok= 27.04M loss=6402.7803 gn=2486.723    16885 tok/s
+  [F]  3350/5493 tok= 27.45M loss=6563.3896 gn=466.758    16885 tok/s
+  [F]  3400/5493 tok= 27.86M loss=6668.5376 gn=381.219    16885 tok/s
+  [F]  3450/5493 tok= 28.27M loss=6185.1904 gn=201.290    16885 tok/s
+  [F]  3500/5493 tok= 28.68M loss=6304.0093 gn=15406.903    16885 tok/s
+  [F]  3550/5493 tok= 29.09M loss=6109.5420 gn=369.293    16885 tok/s
+  [F]  3600/5493 tok= 29.50M loss=6682.0396 gn=575.657    16885 tok/s
+  [F]  3650/5493 tok= 29.91M loss=6559.6733 gn=1642.047    16885 tok/s
+  [F]  3700/5493 tok= 30.32M loss=6183.0723 gn=1054.126    16885 tok/s
+  [F]  3750/5493 tok= 30.73M loss=6785.0439 gn=311.108    16885 tok/s
+  [F]  3800/5493 tok= 31.14M loss=5932.0088 gn=556.343    16885 tok/s
+  [F]  3850/5493 tok= 31.55M loss=6530.6162 gn=381.912    16885 tok/s
+  [F]  3900/5493 tok= 31.96M loss=6874.7822 gn=407.129    16885 tok/s
+  [F]  3950/5493 tok= 32.37M loss=6258.8486 gn=276.384    16885 tok/s
+  [F]  4000/5493 tok= 32.78M loss=6930.4917 gn=474.552    16885 tok/s
+  [F]  4050/5493 tok= 33.19M loss=6142.3452 gn=297.960    16885 tok/s
+  [F]  4100/5493 tok= 33.60M loss=6191.0728 gn=856.443    16885 tok/s
+  [F]  4150/5493 tok= 34.00M loss=6663.5518 gn=246.008    16885 tok/s
+  [F]  4200/5493 tok= 34.41M loss=6627.2236 gn=391.936    16885 tok/s
+  [F]  4250/5493 tok= 34.82M loss=6964.6270 gn=271.006    16885 tok/s
+  [F]  4300/5493 tok= 35.23M loss=6390.3823 gn=454.035    16885 tok/s
+  [F]  4350/5493 tok= 35.64M loss=6910.9819 gn=530.338    16885 tok/s
+  [F]  4400/5493 tok= 36.05M loss=6499.4282 gn=1210.169    16885 tok/s
+  [F]  4450/5493 tok= 36.46M loss=6173.5947 gn=1046.531    16885 tok/s
+  [F]  4500/5493 tok= 36.87M loss=6312.3628 gn=417.754    16885 tok/s
+  [F]  4550/5493 tok= 37.28M loss=5889.2222 gn=670.880    16885 tok/s
+  [F]  4600/5493 tok= 37.69M loss=6339.3770 gn=1373.522    16885 tok/s
+  [F]  4650/5493 tok= 38.10M loss=6797.9434 gn=610.668    16885 tok/s
+  [F]  4700/5493 tok= 38.51M loss=6931.7256 gn=503.177    16885 tok/s
+  [F]  4750/5493 tok= 38.92M loss=5798.4175 gn=518.397    16885 tok/s
+  [F]  4800/5493 tok= 39.33M loss=6846.8804 gn=958.912    16885 tok/s
+  [F]  4850/5493 tok= 39.74M loss=6193.2695 gn=356.472    16885 tok/s
+  [F]  4900/5493 tok= 40.15M loss=6157.5996 gn=1662.943    16885 tok/s
+  [F]  4950/5493 tok= 40.56M loss=6560.0146 gn=546.152    16885 tok/s
+  [F]  5000/5493 tok= 40.97M loss=6694.6938 gn=295.319    16885 tok/s
+  [F]  5050/5493 tok= 41.38M loss=6285.9209 gn=552.385    16885 tok/s
+  [F]  5100/5493 tok= 41.79M loss=6745.1460 gn=504.638    16885 tok/s
+  [F]  5150/5493 tok= 42.20M loss=6386.5347 gn=409.532    16885 tok/s
+  [F]  5200/5493 tok= 42.61M loss=6371.4707 gn=240.657    16885 tok/s
+  [F]  5250/5493 tok= 43.02M loss=5990.4834 gn=456.766    16885 tok/s
+  [F]  5300/5493 tok= 43.43M loss=6030.3564 gn=253.027    16885 tok/s
+  [F]  5350/5493 tok= 43.84M loss=6721.7109 gn=232.754    16885 tok/s
+  [F]  5400/5493 tok= 44.24M loss=5999.6587 gn=210.068    16885 tok/s
+  [F]  5450/5493 tok= 44.65M loss=7032.8857 gn=536.471    16885 tok/s
+  [F]  5492/5493 tok= 45.00M loss=5941.5571 gn=326.845    16886 tok/s
+  -> F L0 obs 11661.27832 vs exp None (gap Nonebp) E[L]=None
+     bpb={'web': 3567.165264, 'code': 6709.555518, 'math': 4511.32803, 'stem': 4926.679778, 'reason': 5137.250046, 'longctx': 4114.416154, 'indic': 3669.788143, 'agentic': 5309.752901}
+wrote /work/Session_7/assignment/output/large_F.json

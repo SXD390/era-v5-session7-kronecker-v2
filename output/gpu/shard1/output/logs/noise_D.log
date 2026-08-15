@@ -1,0 +1,90 @@
+/opt/pytorch/bin/python /work/Session_7/assignment/src/kron/train_kron.py --arms D --scale local --device cuda --tokens 20000000 --seeds 1234,5678,9012 --batch-size 32 --eval-blocks 24 --out noise_D
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+device=cuda  lanes=['web', 'code', 'math', 'stem', 'reason', 'longctx', 'indic', 'agentic']
+collision gate: 43 tokens (13bp), 8140bp degenerate
+  [Ds1234]     0/1220 tok=  0.02M loss=  25.4005 gn=  1.186    30240 tok/s
+  [Ds1234]    50/1220 tok=  0.84M loss=  12.0507 gn=  0.396   155830 tok/s
+  [Ds1234]   100/1220 tok=  1.65M loss=  10.3873 gn=  0.310   162462 tok/s
+  [Ds1234]   150/1220 tok=  2.47M loss=   9.9965 gn=  0.251   164806 tok/s
+  [Ds1234]   200/1220 tok=  3.29M loss=   9.8019 gn=  0.246   166010 tok/s
+  [Ds1234]   250/1220 tok=  4.11M loss=   9.7011 gn=  0.288   166728 tok/s
+  [Ds1234]   300/1220 tok=  4.93M loss=   9.2572 gn=  0.263   167193 tok/s
+  [Ds1234]   350/1220 tok=  5.75M loss=   9.0083 gn=  0.304   167526 tok/s
+  [Ds1234]   400/1220 tok=  6.57M loss=  10.0307 gn=  0.287   167776 tok/s
+  [Ds1234]   450/1220 tok=  7.39M loss=   8.2719 gn=  0.332   167969 tok/s
+  [Ds1234]   500/1220 tok=  8.21M loss=   8.7988 gn=  0.338   168124 tok/s
+  [Ds1234]   550/1220 tok=  9.03M loss=   9.0831 gn=  0.263   168247 tok/s
+  [Ds1234]   600/1220 tok=  9.85M loss=   8.2255 gn=  0.263   168348 tok/s
+  [Ds1234]   650/1220 tok= 10.67M loss=   8.4897 gn=  0.314   168432 tok/s
+  [Ds1234]   700/1220 tok= 11.49M loss=   8.2926 gn=  0.294   168506 tok/s
+  [Ds1234]   750/1220 tok= 12.30M loss=   7.2010 gn=  0.312   168532 tok/s
+  [Ds1234]   800/1220 tok= 13.12M loss=   8.5694 gn=  0.337   168594 tok/s
+  [Ds1234]   850/1220 tok= 13.94M loss=   8.0428 gn=  0.341   168650 tok/s
+  [Ds1234]   900/1220 tok= 14.76M loss=   7.4889 gn=  0.375   168698 tok/s
+  [Ds1234]   950/1220 tok= 15.58M loss=   8.3736 gn=  0.340   168738 tok/s
+  [Ds1234]  1000/1220 tok= 16.40M loss=   8.4047 gn=  0.402   168776 tok/s
+  [Ds1234]  1050/1220 tok= 17.22M loss=   8.4111 gn=  0.330   168811 tok/s
+  [Ds1234]  1100/1220 tok= 18.04M loss=   8.1360 gn=  0.381   168842 tok/s
+  [Ds1234]  1150/1220 tok= 18.86M loss=   8.4732 gn=  0.338   168868 tok/s
+  [Ds1234]  1200/1220 tok= 19.68M loss=   8.4391 gn=  0.362   168866 tok/s
+  [Ds1234]  1219/1220 tok= 19.99M loss=   8.3697 gn=  0.366   168876 tok/s
+  -> D L0 obs 24.90487 vs exp 24.7312 (gap 70bp) E[L]=4.4568
+     bpb={'web': 3.853094, 'code': 3.544729, 'math': 1.123451, 'stem': 3.47698, 'reason': 3.545603, 'longctx': 3.487189, 'indic': 1.51666, 'agentic': 3.042165}
+  [Ds5678]     0/1220 tok=  0.02M loss=  26.9227 gn=  1.453   118846 tok/s
+  [Ds5678]    50/1220 tok=  0.84M loss=  10.7251 gn=  0.519   168223 tok/s
+  [Ds5678]   100/1220 tok=  1.65M loss=  10.3274 gn=  0.358   168819 tok/s
+  [Ds5678]   150/1220 tok=  2.47M loss=  11.3475 gn=  0.296   169027 tok/s
+  [Ds5678]   200/1220 tok=  3.29M loss=   9.5957 gn=  0.274   169134 tok/s
+  [Ds5678]   250/1220 tok=  4.11M loss=   9.3807 gn=  0.256   169193 tok/s
+  [Ds5678]   300/1220 tok=  4.93M loss=   9.4425 gn=  0.336   169233 tok/s
+  [Ds5678]   350/1220 tok=  5.75M loss=   9.1523 gn=  0.254   169267 tok/s
+  [Ds5678]   400/1220 tok=  6.57M loss=   9.3298 gn=  0.303   169287 tok/s
+  [Ds5678]   450/1220 tok=  7.39M loss=  10.1298 gn=  0.255   169303 tok/s
+  [Ds5678]   500/1220 tok=  8.21M loss=   9.1428 gn=  0.320   169322 tok/s
+  [Ds5678]   550/1220 tok=  9.03M loss=   9.0758 gn=  0.277   169331 tok/s
+  [Ds5678]   600/1220 tok=  9.85M loss=   9.0197 gn=  0.288   169344 tok/s
+  [Ds5678]   650/1220 tok= 10.67M loss=   8.0987 gn=  0.289   169356 tok/s
+  [Ds5678]   700/1220 tok= 11.49M loss=   9.0951 gn=  0.448   169370 tok/s
+  [Ds5678]   750/1220 tok= 12.30M loss=   8.4545 gn=  0.318   169360 tok/s
+  [Ds5678]   800/1220 tok= 13.12M loss=   8.4720 gn=  0.390   169362 tok/s
+  [Ds5678]   850/1220 tok= 13.94M loss=   8.1193 gn=  0.307   169369 tok/s
+  [Ds5678]   900/1220 tok= 14.76M loss=   8.6820 gn=  0.332   169377 tok/s
+  [Ds5678]   950/1220 tok= 15.58M loss=   8.7299 gn=  0.317   169384 tok/s
+  [Ds5678]  1000/1220 tok= 16.40M loss=   8.9330 gn=  0.359   169390 tok/s
+  [Ds5678]  1050/1220 tok= 17.22M loss=   7.6896 gn=  0.316   169397 tok/s
+  [Ds5678]  1100/1220 tok= 18.04M loss=   9.0301 gn=  0.347   169403 tok/s
+  [Ds5678]  1150/1220 tok= 18.86M loss=   8.5130 gn=  0.344   169408 tok/s
+  [Ds5678]  1200/1220 tok= 19.68M loss=   8.4192 gn=  0.530   169414 tok/s
+  [Ds5678]  1219/1220 tok= 19.99M loss=   8.2005 gn=  0.328   169416 tok/s
+  -> D L0 obs 26.42751 vs exp 26.03435 (gap 151bp) E[L]=4.6917
+     bpb={'web': 3.913146, 'code': 3.737372, 'math': 1.241464, 'stem': 3.635349, 'reason': 3.641349, 'longctx': 3.5374, 'indic': 1.485087, 'agentic': 3.332344}
+  [Ds9012]     0/1220 tok=  0.02M loss=  26.4277 gn=  1.403   119067 tok/s
+  [Ds9012]    50/1220 tok=  0.84M loss=  11.7982 gn=  0.847   168361 tok/s
+  [Ds9012]   100/1220 tok=  1.65M loss=  10.8563 gn=  0.314   169000 tok/s
+  [Ds9012]   150/1220 tok=  2.47M loss=   9.8280 gn=  0.340   169212 tok/s
+  [Ds9012]   200/1220 tok=  3.29M loss=   9.7917 gn=  0.268   169296 tok/s
+  [Ds9012]   250/1220 tok=  4.11M loss=   8.9630 gn=  0.265   169364 tok/s
+  [Ds9012]   300/1220 tok=  4.93M loss=   9.1189 gn=  0.314   169413 tok/s
+  [Ds9012]   350/1220 tok=  5.75M loss=   9.1818 gn=  0.283   169442 tok/s
+  [Ds9012]   400/1220 tok=  6.57M loss=   8.9919 gn=  0.264   169465 tok/s
+  [Ds9012]   450/1220 tok=  7.39M loss=   8.5218 gn=  0.294   169479 tok/s
+  [Ds9012]   500/1220 tok=  8.21M loss=   9.3887 gn=  0.279   169496 tok/s
+  [Ds9012]   550/1220 tok=  9.03M loss=   7.8696 gn=  0.345   169505 tok/s
+  [Ds9012]   600/1220 tok=  9.85M loss=   9.4804 gn=  0.280   169511 tok/s
+  [Ds9012]   650/1220 tok= 10.67M loss=   8.8043 gn=  0.282   169513 tok/s
+  [Ds9012]   700/1220 tok= 11.49M loss=   8.6825 gn=  0.323   169516 tok/s
+  [Ds9012]   750/1220 tok= 12.30M loss=   8.4979 gn=  0.376   169517 tok/s
+  [Ds9012]   800/1220 tok= 13.12M loss=   7.8206 gn=  0.351   169497 tok/s
+  [Ds9012]   850/1220 tok= 13.94M loss=   8.3675 gn=  0.342   169499 tok/s
+  [Ds9012]   900/1220 tok= 14.76M loss=   7.8181 gn=  0.327   169505 tok/s
+  [Ds9012]   950/1220 tok= 15.58M loss=   8.3874 gn=  0.413   169511 tok/s
+  [Ds9012]  1000/1220 tok= 16.40M loss=   8.2232 gn=  0.383   169516 tok/s
+  [Ds9012]  1050/1220 tok= 17.22M loss=   8.2421 gn=  0.347   169519 tok/s
+  [Ds9012]  1100/1220 tok= 18.04M loss=   8.5136 gn=  0.346   169525 tok/s
+  [Ds9012]  1150/1220 tok= 18.86M loss=   7.8963 gn=  0.341   169532 tok/s
+  [Ds9012]  1200/1220 tok= 19.68M loss=   8.3675 gn=  0.385   169533 tok/s
+  [Ds9012]  1219/1220 tok= 19.99M loss=   8.0658 gn=  0.367   169534 tok/s
+  -> D L0 obs 25.93907 vs exp 25.70634 (gap 91bp) E[L]=4.6325
+     bpb={'web': 3.856663, 'code': 3.578553, 'math': 1.127528, 'stem': 3.497653, 'reason': 3.549916, 'longctx': 3.49775, 'indic': 1.479829, 'agentic': 3.153317}
+wrote /work/Session_7/assignment/output/noise_D.json
